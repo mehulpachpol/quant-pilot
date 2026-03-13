@@ -29,10 +29,19 @@ FEATURE_DESCRIPTIONS: dict[str, str] = {
     "price_vs_ma_200": "Percent distance of close above/below ma_200.",
     "ma_50_over_ma_200": "Percent spread between ma_50 and ma_200.",
     "relative_volume_20": "Current volume divided by 20-day average volume.",
+    "high_20": "Rolling 20-day high of close.",
+    "low_20": "Rolling 20-day low of close.",
+    "base_range_20": "20-day price range divided by 20-day low.",
     "high_63": "Rolling 63-day high of close.",
+    "low_63": "Rolling 63-day low of close.",
     "high_126": "Rolling 126-day high of close.",
+    "low_126": "Rolling 126-day low of close.",
     "distance_to_63d_high": "Percent distance of close from 63-day high.",
     "distance_to_126d_high": "Percent distance of close from 126-day high.",
+    "drawdown_from_63d_high": "Positive fraction below the 63-day high.",
+    "drawdown_from_126d_high": "Positive fraction below the 126-day high.",
+    "rebound_from_20d_low": "Percent rebound from the 20-day low.",
+    "rebound_from_63d_low": "Percent rebound from the 63-day low.",
     "momentum_acceleration_20_63": "20-day momentum minus 63-day momentum.",
     "positive_day_ratio_20": "Fraction of positive return days over last 20 sessions.",
     "volatility_ratio_10_60": "10-day volatility divided by 60-day volatility minus 1.",
@@ -115,11 +124,21 @@ def _build_feature_panel(prices: pd.DataFrame) -> pd.DataFrame:
         lambda s: s.rolling(20, min_periods=10).mean()
     )
 
-    for window in (63, 126):
+    for window in (20, 63, 126):
         frame[f"high_{window}"] = grouped["close"].transform(
             lambda s, periods=window: s.rolling(periods, min_periods=max(20, periods // 2)).max()
         )
-        frame[f"distance_to_{window}d_high"] = frame["close"] / frame[f"high_{window}"] - 1.0
+        frame[f"low_{window}"] = grouped["close"].transform(
+            lambda s, periods=window: s.rolling(periods, min_periods=max(20, periods // 2)).min()
+        )
+        if window >= 63:
+            frame[f"distance_to_{window}d_high"] = frame["close"] / frame[f"high_{window}"] - 1.0
+
+    frame["base_range_20"] = (frame["high_20"] - frame["low_20"]) / frame["low_20"]
+    frame["drawdown_from_63d_high"] = 1.0 - frame["close"] / frame["high_63"]
+    frame["drawdown_from_126d_high"] = 1.0 - frame["close"] / frame["high_126"]
+    frame["rebound_from_20d_low"] = frame["close"] / frame["low_20"] - 1.0
+    frame["rebound_from_63d_low"] = frame["close"] / frame["low_63"] - 1.0
 
     frame["positive_day_ratio_20"] = grouped["returns"].transform(
         lambda s: (s > 0).astype(float).rolling(20, min_periods=10).mean()

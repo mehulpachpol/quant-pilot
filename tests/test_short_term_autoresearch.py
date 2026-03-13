@@ -77,15 +77,8 @@ def test_short_term_autoresearch_runs_multiple_iterations(tmp_path):
     strategy_path = tmp_path / "strategy.md"
     strategy_path.write_text(STRATEGY_TEXT, encoding="utf-8")
 
-    results_path = tmp_path / "results.tsv"
-    results_path.write_text(
-        (
-            "run_id\ttimestamp_utc\tstrategy_name\tmetric\tavg_total_return_30d\t"
-            "hit_rate\tmedian_total_return_30d\tworst_decile_return_30d\t"
-            "avg_alpha_30d\tnum_vintages\tstatus\tdescription\n"
-        ),
-        encoding="utf-8",
-    )
+    results_path = tmp_path / "results.json"
+    results_path.write_text('{"schema_version": 1, "runs": []}\n', encoding="utf-8")
     research_log_path = tmp_path / "research_log.md"
     research_log_path.write_text("# Test Research Log\n", encoding="utf-8")
 

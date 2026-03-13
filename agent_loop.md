@@ -33,7 +33,7 @@ Before making changes, read:
 1. `program.md`
 2. `agent_brief.md`
 3. `strategy.md`
-4. `results.tsv`
+4. `results.json`
 5. `research_log.md`
 
 ## Standard Commands
@@ -47,7 +47,7 @@ python -m quantpilot short-term-agent-brief
 Evaluate the current strategy and log the run:
 
 ```bash
-python -m quantpilot short-term-run --data-dir data --output-dir output_short_term_agent --log-run --description "<hypothesis>"
+python -m quantpilot short-term-run --data-dir data --output-dir output_short_term_agent --results-path results.json --log-run --description "<hypothesis>"
 ```
 
 ## Loop
@@ -76,5 +76,5 @@ The agent should not stop because it "ran out of ideas". It should keep iteratin
 If a single session is bounded, it should still leave behind:
 
 - an updated `strategy.md` if a better strategy was found
-- a logged experiment row in `results.tsv`
+- a logged experiment record in `results.json`
 - a refreshed `agent_brief.md`

@@ -17,6 +17,7 @@ from quantpilot.short_term_research import (
     append_short_term_failure_log,
     append_short_term_logs,
     export_short_term_outputs,
+    load_results_history,
 )
 from quantpilot.short_term_strategy import (
     StrategyFilter,
@@ -45,10 +46,18 @@ SCORE_FEATURES = (
     "price_vs_ma_200",
     "distance_to_63d_high",
     "distance_to_126d_high",
+    "drawdown_from_63d_high",
+    "drawdown_from_126d_high",
+    "rebound_from_20d_low",
+    "rebound_from_63d_low",
+    "base_range_20",
+    "ma_20_over_ma_50",
     "ma_50_over_ma_200",
     "volatility_10",
     "volatility_20",
     "volatility_60",
+    "volatility_ratio_10_60",
+    "momentum_acceleration_20_63",
 )
 SCORE_TRANSFORMS = ("rank", "zscore")
 PORTFOLIO_SIZES = (8, 10, 12)
@@ -68,14 +77,23 @@ class FilterTemplate:
 
 
 FILTER_LIBRARY: tuple[FilterTemplate, ...] = (
+    FilterTemplate("price_vs_ma_20", ">", (0.0, 0.02, 0.05), "price above ma_20"),
     FilterTemplate("price_vs_ma_200", ">", (0.0, 0.02, 0.05), "price above ma_200"),
     FilterTemplate("price_vs_ma_50", ">", (0.0, 0.02, 0.05), "price above ma_50"),
+    FilterTemplate("ma_20_over_ma_50", "<", (0.02, 0.04, 0.06, 0.10), "tight ma_20 over ma_50"),
     FilterTemplate("ma_50_over_ma_200", ">", (0.0, 0.02, 0.05), "ma_50 over ma_200"),
+    FilterTemplate("momentum_5", ">", (0.0, 0.02, 0.04), "positive momentum_5"),
     FilterTemplate("momentum_20", ">", (0.0, 0.03, 0.05, 0.08), "positive momentum_20"),
+    FilterTemplate("momentum_63", "<", (0.0, -0.05, -0.10, -0.15), "negative momentum_63"),
     FilterTemplate("momentum_63", ">", (0.0, 0.05, 0.10, 0.15), "positive momentum_63"),
     FilterTemplate("relative_volume_20", ">", (0.8, 0.9, 1.0, 1.1), "relative volume"),
     FilterTemplate("distance_to_63d_high", ">", (-0.10, -0.08, -0.05, -0.03), "near 63d high"),
     FilterTemplate("distance_to_126d_high", ">", (-0.10, -0.08, -0.05, -0.03), "near 126d high"),
+    FilterTemplate("drawdown_from_63d_high", ">", (0.05, 0.10, 0.15, 0.20), "drawdown from 63d high"),
+    FilterTemplate("drawdown_from_126d_high", ">", (0.08, 0.12, 0.18, 0.25), "drawdown from 126d high"),
+    FilterTemplate("rebound_from_20d_low", ">", (0.03, 0.05, 0.08, 0.10), "rebound from 20d low"),
+    FilterTemplate("rebound_from_63d_low", ">", (0.05, 0.08, 0.12, 0.18), "rebound from 63d low"),
+    FilterTemplate("base_range_20", "<", (0.10, 0.15, 0.20, 0.25), "tight base range"),
     FilterTemplate("positive_day_ratio_20", ">", (0.50, 0.55, 0.60, 0.65), "positive-day ratio"),
     FilterTemplate("volatility_20", "<", (0.35, 0.45, 0.55, 0.65), "volatility cap"),
 )
@@ -428,13 +446,8 @@ def _find_filter_template(item: StrategyFilter) -> FilterTemplate | None:
 
 
 def _results_are_empty(path: Path) -> bool:
-    if not path.exists():
-        return True
-    text = path.read_text(encoding="utf-8").strip()
-    if not text:
-        return True
-    lines = [line for line in text.splitlines() if line.strip()]
-    return len(lines) <= 1
+    frame = load_results_history(path)
+    return frame.empty
 
 
 def _write_state(

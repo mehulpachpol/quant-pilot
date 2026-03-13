@@ -1957,3 +1957,244 @@ The intended loop is to change only `strategy.md`, evaluate, and append results 
 - Avg alpha 30d: `7.47%`
 - Num vintages: `50`
 - Status: `keep`
+
+## Program-Compliant Batch
+
+- Ran a strict program-compliant batch with `portfolio_size >= 5`, `holding_days = 30`, and `min_vintages = 80`.
+- `agent_program_baseline_v1` remains the best strategy on the primary objective `average_total_return_30d`.
+- Program decision:
+- `agent_program_baseline_v1` kept with avg 30d return `5.16%`.
+- `agent_program_trendquality_v2` not kept because avg 30d return fell slightly to `5.14%` despite a higher composite metric.
+- `agent_program_volumefilter_v3` not kept because avg 30d return fell to `3.62%`.
+- `agent_program_size6_v4` not kept because avg 30d return fell slightly to `5.14%`.
+## st30-20260313-032831
+
+- Strategy: `agent_program_baseline_v1`
+- Description: program iteration 1: restore strongest known compliant monthly 8-stock breakout baseline
+- Metric: `0.033019`
+- Avg 30d return: `5.16%`
+- Hit rate: `73.78%`
+- Median 30d return: `4.89%`
+- Worst decile 30d return: `-8.36%`
+- Avg alpha 30d: `3.54%`
+- Num vintages: `164`
+- Status: `discard`
+## st30-20260313-032852
+
+- Strategy: `agent_program_trendquality_v2`
+- Description: program iteration 2: replace weak positive-day penalty with ma_50_over_ma_200 trend-quality score
+- Metric: `0.033735`
+- Avg 30d return: `5.14%`
+- Hit rate: `75.61%`
+- Median 30d return: `4.67%`
+- Worst decile 30d return: `-8.23%`
+- Avg alpha 30d: `3.52%`
+- Num vintages: `164`
+- Status: `discard`
+## st30-20260313-032930
+
+- Strategy: `agent_program_volumefilter_v3`
+- Description: program iteration 3: add explicit relative-volume confirmation to the monthly 8-stock breakout baseline
+- Metric: `0.021596`
+- Avg 30d return: `3.62%`
+- Hit rate: `68.10%`
+- Median 30d return: `3.64%`
+- Worst decile 30d return: `-6.73%`
+- Avg alpha 30d: `2.07%`
+- Num vintages: `163`
+- Status: `discard`
+## st30-20260313-033001
+
+- Strategy: `agent_program_size6_v4`
+- Description: program iteration 4: reduce monthly breakout basket from 8 stocks to 6
+- Metric: `0.030710`
+- Avg 30d return: `5.14%`
+- Hit rate: `69.51%`
+- Median 30d return: `5.30%`
+- Worst decile 30d return: `-8.75%`
+- Avg alpha 30d: `3.51%`
+- Num vintages: `164`
+- Status: `discard`
+
+## st30-20260313-034647
+
+- Strategy: `agent_program_baseline_v1`
+- Description: json logging validation for current baseline
+- Metric: `0.033019`
+- Avg 30d return: `5.16%`
+- Hit rate: `73.78%`
+- Median 30d return: `4.89%`
+- Worst decile 30d return: `-8.36%`
+- Best rise 30d return: `51.37%`
+- Avg alpha 30d: `3.54%`
+- Num vintages: `164`
+- Status: `discard`
+## st30-20260313-034935
+
+- Strategy: `agent_program_baseline_v1`
+- Description: sync baseline summary with best rise return in json history
+- Metric: `0.033019`
+- Avg 30d return: `5.16%`
+- Hit rate: `73.78%`
+- Median 30d return: `4.89%`
+- Worst decile 30d return: `-8.36%`
+- Best rise 30d return: `51.37%`
+- Avg alpha 30d: `3.54%`
+- Num vintages: `164`
+- Status: `discard`
+## st30-20260313-062640
+
+- Strategy: `agent_extension_cap_v1`
+- Description: extension-aware iteration 1: cap price_vs_ma_20 and ma_20_over_ma_50 to avoid overextended breakouts
+- Metric: `0.023058`
+- Avg 30d return: `3.61%`
+- Hit rate: `71.95%`
+- Median 30d return: `3.05%`
+- Worst decile 30d return: `-5.77%`
+- Best rise 30d return: `38.72%`
+- Avg alpha 30d: `1.98%`
+- Num vintages: `164`
+- Status: `discard`
+## st30-20260313-062703
+
+- Strategy: `agent_fresh_base_v2`
+- Description: extension-aware iteration 2: favor fresher base setups slightly below highs with lighter price extension
+- Metric: `0.020933`
+- Avg 30d return: `3.55%`
+- Hit rate: `67.68%`
+- Median 30d return: `3.66%`
+- Worst decile 30d return: `-7.28%`
+- Best rise 30d return: `34.63%`
+- Avg alpha 30d: `1.93%`
+- Num vintages: `164`
+- Status: `discard`
+## st30-20260313-062728
+
+- Strategy: `agent_soft_extension_penalty_v3`
+- Description: extension-aware iteration 3: keep breakout filters but softly penalize price extension above near-term moving averages
+- Metric: `0.031972`
+- Avg 30d return: `5.14%`
+- Hit rate: `71.34%`
+- Median 30d return: `5.10%`
+- Worst decile 30d return: `-7.79%`
+- Best rise 30d return: `43.08%`
+- Avg alpha 30d: `3.51%`
+- Num vintages: `164`
+- Status: `discard`
+## st30-20260313-062753
+
+- Strategy: `agent_liquidity_reset_v4`
+- Description: extension-aware iteration 4: add traded-value expansion confirmation alongside soft extension penalties
+- Metric: `0.031184`
+- Avg 30d return: `5.09%`
+- Hit rate: `70.73%`
+- Median 30d return: `5.09%`
+- Worst decile 30d return: `-8.36%`
+- Best rise 30d return: `43.08%`
+- Avg alpha 30d: `3.47%`
+- Num vintages: `164`
+- Status: `discard`
+## st30-20260313-062817
+
+- Strategy: `agent_concentrated_extension_v5`
+- Description: extension-aware iteration 5: concentrate into 6 names while softly penalizing near-term extension
+- Metric: `0.031969`
+- Avg 30d return: `5.33%`
+- Hit rate: `70.12%`
+- Median 30d return: `4.89%`
+- Worst decile 30d return: `-9.12%`
+- Best rise 30d return: `49.87%`
+- Avg alpha 30d: `3.71%`
+- Num vintages: `164`
+- Status: `discard`
+## st30-20260313-062857
+
+- Strategy: `agent_concentrated_extension_v6`
+- Description: extension-aware iteration 6: add parabolic momentum-acceleration penalty on top of concentrated extension-aware basket
+- Metric: `0.031716`
+- Avg 30d return: `5.27%`
+- Hit rate: `70.73%`
+- Median 30d return: `4.68%`
+- Worst decile 30d return: `-9.61%`
+- Best rise 30d return: `49.87%`
+- Avg alpha 30d: `3.65%`
+- Num vintages: `164`
+- Status: `discard`
+## st30-20260313-062942
+
+- Strategy: `agent_concentrated_extension_v5`
+- Description: promote best extension-aware strategy after focused iteration batch
+- Metric: `0.031969`
+- Avg 30d return: `5.33%`
+- Hit rate: `70.12%`
+- Median 30d return: `4.89%`
+- Worst decile 30d return: `-9.12%`
+- Best rise 30d return: `49.87%`
+- Avg alpha 30d: `3.71%`
+- Num vintages: `164`
+- Status: `discard`
+## st30-20260313-091629
+
+- Strategy: `agent_base_template_v1`
+- Description: base identification iteration 1: exact 20-day tight-base template with volume confirmation
+- Metric: `0.006577`
+- Avg 30d return: `1.34%`
+- Hit rate: `56.95%`
+- Median 30d return: `0.82%`
+- Worst decile 30d return: `-7.26%`
+- Best rise 30d return: `28.11%`
+- Avg alpha 30d: `-0.27%`
+- Num vintages: `151`
+- Status: `discard`
+## st30-20260313-091648
+
+- Strategy: `agent_base_template_v2`
+- Description: base identification iteration 2: loosen 20-day base width and volume confirmation
+- Metric: `0.006641`
+- Avg 30d return: `1.37%`
+- Hit rate: `56.10%`
+- Median 30d return: `1.12%`
+- Worst decile 30d return: `-7.60%`
+- Best rise 30d return: `25.41%`
+- Avg alpha 30d: `-0.26%`
+- Num vintages: `164`
+- Status: `discard`
+## st30-20260313-091716
+
+- Strategy: `agent_base_hybrid_v3`
+- Description: base identification iteration 3: add tight-base and volume-confirmation overlay to the better breakout framework
+- Metric: `0.009881`
+- Avg 30d return: `1.86%`
+- Hit rate: `61.01%`
+- Median 30d return: `2.00%`
+- Worst decile 30d return: `-7.24%`
+- Best rise 30d return: `22.92%`
+- Avg alpha 30d: `0.42%`
+- Num vintages: `159`
+- Status: `discard`
+## st30-20260313-091741
+
+- Strategy: `agent_base_quality_v4`
+- Description: base identification iteration 4: use base tightness as a soft score penalty inside the stronger breakout framework
+- Metric: `0.030304`
+- Avg 30d return: `5.14%`
+- Hit rate: `69.51%`
+- Median 30d return: `5.11%`
+- Worst decile 30d return: `-9.61%`
+- Best rise 30d return: `53.03%`
+- Avg alpha 30d: `3.51%`
+- Num vintages: `164`
+- Status: `discard`
+## st30-20260313-091804
+
+- Strategy: `agent_base_quality_v5`
+- Description: base identification iteration 5: reduce the base-tightness penalty to a lighter overlay
+- Metric: `0.031947`
+- Avg 30d return: `5.26%`
+- Hit rate: `71.34%`
+- Median 30d return: `4.89%`
+- Worst decile 30d return: `-9.61%`
+- Best rise 30d return: `49.87%`
+- Avg alpha 30d: `3.64%`
+- Num vintages: `164`
+- Status: `discard`

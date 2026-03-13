@@ -7,6 +7,8 @@ from pathlib import Path
 import pandas as pd
 
 from quantpilot.short_term_features import available_short_term_features
+from quantpilot.short_term_layout import DEFAULT_SHORT_TERM_RESEARCH_ROOT
+from quantpilot.short_term_research import load_results_history
 from quantpilot.short_term_strategy import load_strategy_spec
 
 
@@ -27,6 +29,13 @@ def build_agent_brief(config: AgentBriefConfig) -> Path:
     summary = _load_summary(config.output_dir / "short_term_summary.json")
     state = _load_json(config.output_dir / "autoresearch_state.json")
     features = available_short_term_features()
+    family = config.strategy_path.parent.name
+    strategy_path = _display_path(config.strategy_path)
+    results_path = _display_path(config.results_path)
+    research_log_path = _display_path(config.research_log_path)
+    output_dir = _display_path(config.output_dir)
+    program_path = _display_path(config.strategy_path.parent / "program.md")
+    brief_path = _display_path(config.brief_path)
 
     lines = [
         "# Agent Brief",
@@ -38,8 +47,8 @@ def build_agent_brief(config: AgentBriefConfig) -> Path:
         "Improve the 30-trading-day Indian equity strategy using point-in-time historical data.",
         "",
         "Editable files:",
-        "- `strategy.md`",
-        "- `research_log.md`",
+        f"- `{strategy_path}`",
+        f"- `{research_log_path}`",
         "- `quantpilot/short_term_features.py` if a new derived feature is required",
         "",
         "Do not change the evaluation harness unless explicitly requested.",
@@ -59,6 +68,7 @@ def build_agent_brief(config: AgentBriefConfig) -> Path:
         metric = summary.get("summary", {}).get("metric")
         avg_return = summary.get("summary", {}).get("average_total_return_30d")
         hit_rate = summary.get("summary", {}).get("hit_rate")
+        best_rise = summary.get("summary", {}).get("best_rise_return_30d")
         num_vintages = summary.get("summary", {}).get("num_vintages")
         if metric is not None:
             lines.extend(
@@ -68,6 +78,7 @@ def build_agent_brief(config: AgentBriefConfig) -> Path:
                     "",
                     f"- Metric: `{metric:.6f}`",
                     f"- Average 30d return: `{avg_return:.2%}`" if avg_return is not None else "- Average 30d return: n/a",
+                    f"- Best rise 30d return: `{best_rise:.2%}`" if best_rise is not None else "- Best rise 30d return: n/a",
                     f"- Hit rate: `{hit_rate:.2%}`" if hit_rate is not None else "- Hit rate: n/a",
                     f"- Historical instances: `{num_vintages}`" if num_vintages is not None else "- Historical instances: n/a",
                 ]
@@ -134,10 +145,15 @@ def build_agent_brief(config: AgentBriefConfig) -> Path:
             "",
             "## Recommended Agent Workflow",
             "",
-            "1. Read `program.md`, `strategy.md`, `results.tsv`, and this brief.",
+            f"1. Read `{program_path}`, `{strategy_path}`, `{results_path}`, and `{brief_path}`.",
             "2. Form one explicit hypothesis from recent outcomes.",
-            "3. Edit `strategy.md` and only add feature code if the hypothesis requires a new derived column.",
-            "4. Run: `python -m quantpilot short-term-run --data-dir data --output-dir output_short_term_agent --log-run --description \"<hypothesis>\"`",
+            f"3. Edit `{strategy_path}` and only add feature code if the hypothesis requires a new derived column.",
+            (
+                "4. Run: "
+                f"`python -m quantpilot short-term-run --data-dir data --strategy-family {family} "
+                f"--output-dir {output_dir} --results-path {results_path} --log-run "
+                "--description \"<hypothesis>\"`"
+            ),
             "5. If the metric improves materially or simplifies at equal performance, keep the change. Otherwise revert.",
             "6. Regenerate this brief before handing off to the next agent session.",
         ]
@@ -148,12 +164,7 @@ def build_agent_brief(config: AgentBriefConfig) -> Path:
 
 
 def _load_results(path: Path) -> pd.DataFrame:
-    if not path.exists():
-        return pd.DataFrame()
-    try:
-        frame = pd.read_csv(path, sep="\t")
-    except Exception:
-        return pd.DataFrame()
+    frame = load_results_history(path)
     if frame.empty:
         return frame
     for column in ("metric", "avg_total_return_30d"):
@@ -173,3 +184,13 @@ def _load_json(path: Path) -> dict | None:
         return json.loads(path.read_text(encoding="utf-8"))
     except Exception:
         return None
+
+
+def _display_path(path: Path) -> str:
+    try:
+        return str(path.relative_to(Path.cwd())).replace("\\", "/")
+    except ValueError:
+        try:
+            return str(path.relative_to(DEFAULT_SHORT_TERM_RESEARCH_ROOT.parent)).replace("\\", "/")
+        except ValueError:
+            return str(path).replace("\\", "/")

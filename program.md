@@ -12,10 +12,12 @@ At each entry date:
 2. Screen the eligible universe.
 3. Rank stocks using the strategy score in `strategy.md`.
 4. Buy the top `N` stocks with equal weights.
-5. Hold for `30` trading days.
-6. Measure realized forward performance.
+5. In any given case N can not be less than 5
+6. Hold for `X` trading days.
+7. The holding period can also be changed if the trategy improve but not less than 15 days
+8. Measure realized forward performance.
 
-The research goal is to improve the 30-day forward strategy metric over at least `50` historical instances.
+The research goal is to improve the X-day forward strategy metric over at least `80` historical instances.
 
 ## Fixed Files
 
@@ -35,7 +37,7 @@ The intended mutable files for research iterations are:
 - `research_log.md`
 - `quantpilot/short_term_features.py` only if a new derived feature is needed
 
-`results.tsv` is append-only. Add new experiment rows but do not rewrite prior history.
+`results.json` is append-only. Add new experiment records but do not rewrite prior history.
 
 ## Data Assumptions
 
@@ -95,7 +97,7 @@ Any strategy comparison should be based on at least `50` historical entry instan
 
 ## Logging
 
-Every evaluation should append one row to `results.tsv` with:
+Every evaluation should append one record to `results.json` with:
 
 - `run_id`
 - `timestamp_utc`
@@ -122,9 +124,10 @@ Minor gains are not worth making the strategy definition significantly more comp
 
 1. Read `program.md`.
 2. Read `strategy.md`.
-3. Read `results.tsv` and `research_log.md`.
+3. Read `results.json` and `research_log.md`.
 4. Propose one strategy change.
 5. Modify `strategy.md`, and add a feature in `quantpilot/short_term_features.py` only if the idea cannot be expressed with the existing feature set.
 6. Run the short-term evaluation harness.
 7. Log the result.
 8. Keep the change only if it improves the research objective or materially simplifies the strategy with no meaningful loss.
+9. Add a commit by adding the strategy file to this repository if the strategy has seen improvements based on total adjusted score

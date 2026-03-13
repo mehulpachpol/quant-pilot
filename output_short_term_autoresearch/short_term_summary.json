@@ -1,11 +1,11 @@
 {
   "strategy": {
-    "name": "agent_quarterly_quality_v1",
-    "description": "LLM-guided quarterly one-stock breakout strategy using simple long-term trend-quality ranking.",
-    "portfolio_size": 1,
+    "name": "agent_concentrated_extension_v5",
+    "description": "Monthly 6-stock breakout basket with soft extension penalties to keep conviction while avoiding the most stretched names.",
+    "portfolio_size": 6,
     "holding_days": 30,
-    "entry_frequency": "Q",
-    "min_vintages": 50,
+    "entry_frequency": "M",
+    "min_vintages": 80,
     "min_market_cap_inr": 10000000000.0,
     "min_adv_inr": 50000000.0,
     "adv_feature": "adv_63",
@@ -19,35 +19,17 @@
       {
         "feature": "distance_to_126d_high",
         "operator": ">",
-        "value": -0.08,
+        "value": -0.1,
         "rhs_feature": null
       },
       {
         "feature": "momentum_20",
         "operator": ">",
-        "value": 0.05,
-        "rhs_feature": null
-      },
-      {
-        "feature": "price_vs_ma_50",
-        "operator": ">",
-        "value": 0.1,
-        "rhs_feature": null
-      },
-      {
-        "feature": "relative_volume_20",
-        "operator": ">",
-        "value": 1.1,
-        "rhs_feature": null
-      },
-      {
-        "feature": "volume_acceleration_10",
-        "operator": ">",
         "value": 0.0,
         "rhs_feature": null
       },
       {
-        "feature": "momentum_63",
+        "feature": "price_vs_ma_50",
         "operator": ">",
         "value": 0.05,
         "rhs_feature": null
@@ -55,29 +37,55 @@
     ],
     "score_terms": [
       {
-        "feature": "ma_50_over_ma_200",
+        "feature": "momentum_63",
+        "transform": "zscore",
+        "weight": 0.25
+      },
+      {
+        "feature": "volume_acceleration_10",
         "transform": "rank",
         "weight": 0.2
       },
       {
-        "feature": "price_vs_ma_200",
+        "feature": "ma_50_over_ma_200",
         "transform": "rank",
-        "weight": 0.2
+        "weight": 0.1
+      },
+      {
+        "feature": "volatility_60",
+        "transform": "rank",
+        "weight": -0.05
+      },
+      {
+        "feature": "momentum_252",
+        "transform": "rank",
+        "weight": 0.1
+      },
+      {
+        "feature": "price_vs_ma_20",
+        "transform": "rank",
+        "weight": -0.1
+      },
+      {
+        "feature": "ma_20_over_ma_50",
+        "transform": "rank",
+        "weight": -0.05
       }
     ]
   },
   "summary": {
-    "metric": 0.04548844829598323,
-    "average_total_return_30d": 0.0895630794281974,
-    "median_total_return_30d": 0.06541128220328463,
-    "worst_decile_return_30d": -0.0994587053093261,
-    "hit_rate": 0.6274509803921569,
-    "average_alpha_30d": 0.07491968035409872,
-    "average_sharpe": 1.3030703427763075,
-    "chained_total_return": 31.71812476795634,
-    "chained_cagr": 0.2919808477114305,
-    "chained_max_drawdown": 0.5480340982335771,
-    "num_vintages": 51
+    "metric": 0.03196925310314072,
+    "average_total_return_30d": 0.05332377965173233,
+    "median_total_return_30d": 0.04891079320397573,
+    "worst_decile_return_30d": -0.09116824945792164,
+    "best_rise_return_30d": 0.4987475696838892,
+    "hit_rate": 0.7012195121951219,
+    "average_alpha_30d": 0.03707710363502201,
+    "average_sharpe": 1.9396029772165222,
+    "chained_total_return": 127.90163448926648,
+    "chained_cagr": 0.4257098594818427,
+    "chained_max_drawdown": 0.41434656007681847,
+    "num_vintages": 164
   },
   "latest_live_portfolio_date": "2026-03-12"
 }

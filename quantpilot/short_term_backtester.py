@@ -39,6 +39,7 @@ class ShortTermSummary:
     average_total_return_30d: float
     median_total_return_30d: float
     worst_decile_return_30d: float
+    best_rise_return_30d: float
     hit_rate: float
     average_alpha_30d: float
     average_sharpe: float
@@ -264,13 +265,27 @@ def _summarize_vintages(
     chained_returns: pd.Series,
 ) -> ShortTermSummary:
     if not vintages:
-        return ShortTermSummary(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0)
+        return ShortTermSummary(
+            metric=0.0,
+            average_total_return_30d=0.0,
+            median_total_return_30d=0.0,
+            worst_decile_return_30d=0.0,
+            best_rise_return_30d=0.0,
+            hit_rate=0.0,
+            average_alpha_30d=0.0,
+            average_sharpe=0.0,
+            chained_total_return=0.0,
+            chained_cagr=0.0,
+            chained_max_drawdown=1.0,
+            num_vintages=0,
+        )
 
     total_returns = np.array([v.stats.total_return for v in vintages], dtype=float)
     alpha_returns = np.array([v.stats.alpha_return for v in vintages], dtype=float)
     sharpe_values = np.array([v.stats.sharpe for v in vintages], dtype=float)
     hit_rate = float(np.mean(total_returns > 0.0))
     worst_decile = float(np.nanpercentile(total_returns, 10))
+    best_rise = float(np.nanmax(total_returns))
     downside_penalty = 1.0 + abs(min(worst_decile, 0.0))
     dispersion_penalty = 1.0 + float(np.nanstd(total_returns))
     metric = float(np.nanmean(total_returns) * max(hit_rate, 0.1) * (1.0 + np.nanmean(alpha_returns)))
@@ -289,6 +304,7 @@ def _summarize_vintages(
         average_total_return_30d=float(np.nanmean(total_returns)),
         median_total_return_30d=float(np.nanmedian(total_returns)),
         worst_decile_return_30d=worst_decile,
+        best_rise_return_30d=best_rise,
         hit_rate=hit_rate,
         average_alpha_30d=float(np.nanmean(alpha_returns)),
         average_sharpe=float(np.nanmean(sharpe_values)),

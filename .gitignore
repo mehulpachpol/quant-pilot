@@ -1,0 +1,18 @@
+# Data
+/data/
+/data_live_test/
+/data_live_test_small/
+
+# Results and experiment artifacts
+/output*/
+/results.json
+/results.tsv
+/research_log.md
+/agent_brief.md
+/research/short_term/*/results.json
+/research/short_term/*/research_log.md
+/research/short_term/*/agent_brief.md
+/output_data_update_logs/
+/run.log
+/autoresearch.log
+/autoresearch.err.log

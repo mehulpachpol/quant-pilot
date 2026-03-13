@@ -24,5 +24,12 @@
       "benchmark_symbol": "^NSEI",
       "available_date_note": "Quarterly fundamentals use an approximate available_date of report_date + 45 days because Yahoo statement tables do not provide a reliable historical filing date."
     }
+  },
+  "updates": {
+    "last_incremental_update_utc": "2026-03-13T16:30:27.790878+00:00",
+    "incremental_start_date": "2026-03-05",
+    "incremental_end_date": "2026-03-13",
+    "latest_price_date": "2026-03-13",
+    "latest_benchmark_date": "2026-03-13"
   }
 }

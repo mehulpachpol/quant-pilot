@@ -9,10 +9,10 @@ The system is built for two modes:
 
 It also now includes a short-term research harness for 30-trading-day stock selection with:
 
-- a fixed experiment charter in `program.md`
-- a cross-agent handoff workflow in `agent_loop.md`
-- a mutable strategy spec in `strategy.md`
-- append-only experiment tracking in `results.tsv` and `research_log.md`
+- family-specific research charters under `research/short_term/<family>/program.md`
+- family-specific agent handoff workflows under `research/short_term/<family>/agent_loop.md`
+- mutable strategy specs under `research/short_term/<family>/strategy.md`
+- append-only experiment tracking under `research/short_term/<family>/results.json`
 - monthly rolling evaluation over at least 50 historical entry instances
 
 It also includes a dataset builder that can fetch a free, reproducible research dataset using:
@@ -107,7 +107,14 @@ Useful options:
 
 ## Run The Short-Term Strategy Harness
 
-The short-term workflow evaluates a strategy defined in `strategy.md` on rolling 30-trading-day holds. The current baseline is a breakout-continuation setup with:
+The short-term workflow now supports multiple strategy families under `research/short_term/`.
+
+Current families:
+
+- `breakout`: continuation / base-breakout style strategies
+- `reversal`: turn-up-after-drawdown strategies
+
+The breakout baseline is a continuation setup with:
 
 - `ma_200` trend filter
 - `ma_50 > ma_200` confirmation
@@ -119,40 +126,48 @@ The short-term workflow evaluates a strategy defined in `strategy.md` on rolling
 Run it on real data:
 
 ```bash
-quantpilot short-term-run --data-dir data --output-dir output_short_term --log-run --description "baseline breakout continuation"
+quantpilot short-term-run --strategy-family breakout --data-dir data --log-run --description "baseline breakout continuation"
+```
+
+Run the reversal baseline on real data:
+
+```bash
+quantpilot short-term-run --strategy-family reversal --data-dir data --log-run --description "baseline reversal turn-up"
 ```
 
 Run it on synthetic data:
 
 ```bash
-quantpilot short-term-run --synthetic --synthetic-stocks 120 --output-dir output_short_term_synth
+quantpilot short-term-run --strategy-family breakout --synthetic --synthetic-stocks 120 --output-dir output_short_term_synth
 ```
 
 Run the autonomous mutation loop:
 
 ```bash
-quantpilot short-term-autoresearch --data-dir data --output-dir output_short_term_autoresearch
+quantpilot short-term-autoresearch --strategy-family breakout --data-dir data
 ```
 
 For a bounded validation run:
 
 ```bash
-quantpilot short-term-autoresearch --data-dir data --output-dir output_short_term_autoresearch --max-iterations 20
+quantpilot short-term-autoresearch --strategy-family reversal --data-dir data --max-iterations 20
 ```
 
 Generate an LLM handoff brief for the next agent session:
 
 ```bash
-quantpilot short-term-agent-brief --output-dir output_short_term_autoresearch --brief-path agent_brief.md
+quantpilot short-term-agent-brief --strategy-family breakout
 ```
 
 Useful options:
 
-- `--strategy-path strategy.md`
+- `--strategy-family breakout`
+- `--strategy-family reversal`
+- `--strategy-path research/short_term/<family>/strategy.md`
 - `--start-date 2012-01-01`
 - `--end-date 2026-03-12`
-- `--results-path results.tsv`
-- `--research-log-path research_log.md`
+- `--results-path research/short_term/<family>/results.json`
+- `--research-log-path research/short_term/<family>/research_log.md`
 - `--max-iterations 20`
 - `--pause-seconds 0.5`
 
@@ -166,12 +181,12 @@ Short-term outputs:
 
 Research control files:
 
-- `program.md`: fixed rules for the AutoResearch loop
-- `agent_loop.md`: cross-agent workflow for Codex / Claude style sessions
-- `strategy.md`: only file the agent should change for strategy logic
-- `results.tsv`: tab-separated experiment table
-- `research_log.md`: narrative experiment notes
-- `agent_brief.md`: generated state summary for the next agent session
+- `research/short_term/<family>/program.md`: fixed rules for the AutoResearch loop
+- `research/short_term/<family>/agent_loop.md`: cross-agent workflow for Codex / Claude style sessions
+- `research/short_term/<family>/strategy.md`: only file the agent should change for strategy logic
+- `research/short_term/<family>/results.json`: structured experiment history
+- `research/short_term/<family>/research_log.md`: narrative experiment notes
+- `research/short_term/<family>/agent_brief.md`: generated state summary for the next agent session
 
 Autoresearch outputs:
 
@@ -219,6 +234,22 @@ Notes:
 - `available_date` for fundamentals is approximated as `report_date + 45 days`, because Yahoo statement tables do not expose a reliable point-in-time filing timestamp.
 - The final universe size depends on the current overlap between the official Nifty 500 and Nifty Smallcap 250 constituent lists after deduplication.
 - Some Yahoo tickers may have incomplete statements or shares history; those gaps are recorded in `data/dataset_builder_failures.csv`.
+
+## Incrementally Update Missing Daily Data
+
+To append newly available daily prices and benchmark rows into an existing dataset:
+
+```bash
+quantpilot update-dataset --data-dir data
+```
+
+Useful options:
+
+- `--end-date 2026-03-13`
+- `--lookback-buffer-days 7`
+- `--price-batch-size 40`
+
+The repository also includes [run_daily_data_update.ps1](/d:/Project-S/QuantPilot/scripts/run_daily_data_update.ps1), which can be scheduled to run nightly after the market close.
 
 ## Outputs
 

@@ -13,11 +13,22 @@ from quantpilot.short_term_backtester import ShortTermBacktestResult, run_short_
 from quantpilot.short_term_features import build_short_term_feature_bundle
 from quantpilot.short_term_strategy import StrategySpec, load_strategy_spec
 
-RESULTS_HEADER = (
-    "run_id\ttimestamp_utc\tstrategy_name\tmetric\tavg_total_return_30d\t"
-    "hit_rate\tmedian_total_return_30d\tworst_decile_return_30d\t"
-    "avg_alpha_30d\tnum_vintages\tstatus\tdescription\n"
-)
+RESULTS_SCHEMA_VERSION = 1
+RESULTS_FIELDS = [
+    "run_id",
+    "timestamp_utc",
+    "strategy_name",
+    "metric",
+    "avg_total_return_30d",
+    "median_total_return_30d",
+    "worst_decile_return_30d",
+    "best_rise_return_30d",
+    "hit_rate",
+    "avg_alpha_30d",
+    "num_vintages",
+    "status",
+    "description",
+]
 
 
 @dataclass(slots=True)
@@ -67,22 +78,23 @@ def append_short_term_logs(
     summary = artifacts.result.summary
     run_id = datetime.now(timezone.utc).strftime("st30-%Y%m%d-%H%M%S")
     status = _derive_status(results_path, summary.metric)
-    _append_results_row(
+    _append_results_record(
         results_path,
-        [
-            run_id,
-            datetime.now(timezone.utc).isoformat(),
-            artifacts.strategy.name,
-            f"{summary.metric:.6f}",
-            f"{summary.average_total_return_30d:.6f}",
-            f"{summary.hit_rate:.6f}",
-            f"{summary.median_total_return_30d:.6f}",
-            f"{summary.worst_decile_return_30d:.6f}",
-            f"{summary.average_alpha_30d:.6f}",
-            str(summary.num_vintages),
-            status,
-            description.replace("\t", " ").strip(),
-        ],
+        {
+            "run_id": run_id,
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+            "strategy_name": artifacts.strategy.name,
+            "metric": float(summary.metric),
+            "avg_total_return_30d": float(summary.average_total_return_30d),
+            "median_total_return_30d": float(summary.median_total_return_30d),
+            "worst_decile_return_30d": float(summary.worst_decile_return_30d),
+            "best_rise_return_30d": float(summary.best_rise_return_30d),
+            "hit_rate": float(summary.hit_rate),
+            "avg_alpha_30d": float(summary.average_alpha_30d),
+            "num_vintages": int(summary.num_vintages),
+            "status": status,
+            "description": description.replace("\t", " ").strip(),
+        },
     )
 
     log_lines = [
@@ -96,6 +108,7 @@ def append_short_term_logs(
         f"- Hit rate: `{summary.hit_rate:.2%}`",
         f"- Median 30d return: `{summary.median_total_return_30d:.2%}`",
         f"- Worst decile 30d return: `{summary.worst_decile_return_30d:.2%}`",
+        f"- Best rise 30d return: `{summary.best_rise_return_30d:.2%}`",
         f"- Avg alpha 30d: `{summary.average_alpha_30d:.2%}`",
         f"- Num vintages: `{summary.num_vintages}`",
         f"- Status: `{status}`",
@@ -114,22 +127,26 @@ def append_short_term_failure_log(
 ) -> ShortTermLogEntry:
     run_id = datetime.now(timezone.utc).strftime("st30-%Y%m%d-%H%M%S")
     status = "crash"
-    _append_results_row(
+    _append_results_record(
         results_path,
-        [
-            run_id,
-            datetime.now(timezone.utc).isoformat(),
-            strategy_name,
-            "0.000000",
-            "0.000000",
-            "0.000000",
-            "0.000000",
-            "0.000000",
-            "0.000000",
-            "0",
-            status,
-            f"{description.replace('\t', ' ').strip()} | error: {error_message.replace(chr(9), ' ')}",
-        ],
+        {
+            "run_id": run_id,
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+            "strategy_name": strategy_name,
+            "metric": 0.0,
+            "avg_total_return_30d": 0.0,
+            "median_total_return_30d": 0.0,
+            "worst_decile_return_30d": 0.0,
+            "best_rise_return_30d": 0.0,
+            "hit_rate": 0.0,
+            "avg_alpha_30d": 0.0,
+            "num_vintages": 0,
+            "status": status,
+            "description": (
+                f"{description.replace('\t', ' ').strip()} | "
+                f"error: {error_message.replace(chr(9), ' ')}"
+            ),
+        },
     )
     log_lines = [
         "",
@@ -146,12 +163,7 @@ def append_short_term_failure_log(
 
 
 def _derive_status(results_path: Path, metric: float) -> str:
-    if not results_path.exists():
-        return "keep"
-    try:
-        frame = pd.read_csv(results_path, sep="\t")
-    except Exception:
-        return "keep"
+    frame = load_results_history(results_path)
     if frame.empty or "metric" not in frame.columns:
         return "keep"
     best_metric = pd.to_numeric(frame["metric"], errors="coerce").max()
@@ -187,12 +199,77 @@ def export_short_term_outputs(
         json.dump(summary, handle, indent=2)
 
 
-def _append_results_row(results_path: Path, values: list[str]) -> None:
+def load_results_history(results_path: Path) -> pd.DataFrame:
     if not results_path.exists():
-        results_path.write_text(RESULTS_HEADER, encoding="utf-8")
-    line = "\t".join(values)
-    with results_path.open("a", encoding="utf-8") as handle:
-        handle.write(f"{line}\n")
+        return pd.DataFrame()
+    if results_path.suffix.lower() == ".json":
+        payload = _load_results_payload(results_path)
+        runs = payload.get("runs", [])
+        return _normalize_results_frame(pd.DataFrame(runs))
+    try:
+        frame = pd.read_csv(results_path, sep="\t")
+    except Exception:
+        return pd.DataFrame()
+    return _normalize_results_frame(frame)
+
+
+def migrate_results_to_json(source_path: Path, target_path: Path) -> Path:
+    frame = load_results_history(source_path)
+    frame = _normalize_results_frame(frame)
+    records = frame.to_dict(orient="records") if not frame.empty else []
+    payload = {
+        "schema_version": RESULTS_SCHEMA_VERSION,
+        "migrated_from": str(source_path),
+        "migrated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "runs": records,
+    }
+    target_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    return target_path
+
+
+def _append_results_record(results_path: Path, record: dict[str, object]) -> None:
+    if results_path.suffix.lower() != ".json":
+        raise ValueError("Results history must now be maintained as a JSON file.")
+    payload = _load_results_payload(results_path)
+    payload.setdefault("runs", []).append(record)
+    results_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+
+def _load_results_payload(results_path: Path) -> dict[str, object]:
+    if not results_path.exists():
+        return {"schema_version": RESULTS_SCHEMA_VERSION, "runs": []}
+    try:
+        payload = json.loads(results_path.read_text(encoding="utf-8"))
+    except Exception:
+        return {"schema_version": RESULTS_SCHEMA_VERSION, "runs": []}
+    if isinstance(payload, list):
+        return {
+            "schema_version": RESULTS_SCHEMA_VERSION,
+            "runs": [_normalize_results_record(item) for item in payload],
+        }
+    if isinstance(payload, dict):
+        payload.setdefault("schema_version", RESULTS_SCHEMA_VERSION)
+        payload["runs"] = [_normalize_results_record(item) for item in payload.get("runs", [])]
+        return payload
+    return {"schema_version": RESULTS_SCHEMA_VERSION, "runs": []}
+
+
+def _normalize_results_frame(frame: pd.DataFrame) -> pd.DataFrame:
+    normalized = frame.copy()
+    for field in RESULTS_FIELDS:
+        if field not in normalized.columns:
+            normalized[field] = None
+    normalized["best_rise_return_30d"] = normalized["best_rise_return_30d"].fillna(0.0)
+    return normalized[RESULTS_FIELDS]
+
+
+def _normalize_results_record(record: object) -> dict[str, object]:
+    if not isinstance(record, dict):
+        return {field: None for field in RESULTS_FIELDS}
+    normalized = {field: record.get(field) for field in RESULTS_FIELDS}
+    if normalized["best_rise_return_30d"] is None:
+        normalized["best_rise_return_30d"] = 0.0
+    return normalized
 
 
 def _vintage_frame(result: ShortTermBacktestResult) -> pd.DataFrame:
