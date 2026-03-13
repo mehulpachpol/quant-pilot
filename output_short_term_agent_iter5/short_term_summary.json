@@ -1,0 +1,98 @@
+{
+  "strategy": {
+    "name": "agent_iter_quarterly_momentumblend_v2",
+    "description": "Iteration 5: quarterly one-stock breakout with added momentum blend and volatility penalty.",
+    "portfolio_size": 1,
+    "holding_days": 30,
+    "entry_frequency": "Q",
+    "min_vintages": 50,
+    "min_market_cap_inr": 10000000000.0,
+    "min_adv_inr": 50000000.0,
+    "adv_feature": "adv_63",
+    "filters": [
+      {
+        "feature": "price_vs_ma_200",
+        "operator": ">",
+        "value": 0.05,
+        "rhs_feature": null
+      },
+      {
+        "feature": "distance_to_126d_high",
+        "operator": ">",
+        "value": -0.08,
+        "rhs_feature": null
+      },
+      {
+        "feature": "momentum_20",
+        "operator": ">",
+        "value": 0.05,
+        "rhs_feature": null
+      },
+      {
+        "feature": "price_vs_ma_50",
+        "operator": ">",
+        "value": 0.1,
+        "rhs_feature": null
+      },
+      {
+        "feature": "relative_volume_20",
+        "operator": ">",
+        "value": 1.0,
+        "rhs_feature": null
+      },
+      {
+        "feature": "volume_acceleration_10",
+        "operator": ">",
+        "value": 0.3,
+        "rhs_feature": null
+      },
+      {
+        "feature": "momentum_63",
+        "operator": ">",
+        "value": 0.05,
+        "rhs_feature": null
+      }
+    ],
+    "score_terms": [
+      {
+        "feature": "ma_50_over_ma_200",
+        "transform": "rank",
+        "weight": 0.2
+      },
+      {
+        "feature": "momentum_252",
+        "transform": "rank",
+        "weight": 0.1
+      },
+      {
+        "feature": "momentum_63",
+        "transform": "rank",
+        "weight": 0.3
+      },
+      {
+        "feature": "volatility_60",
+        "transform": "rank",
+        "weight": -0.1
+      },
+      {
+        "feature": "momentum_63",
+        "transform": "zscore",
+        "weight": 0.3
+      }
+    ]
+  },
+  "summary": {
+    "metric": 0.04705667707493884,
+    "average_total_return_30d": 0.08831060438471809,
+    "median_total_return_30d": 0.07430740613617437,
+    "worst_decile_return_30d": -0.12828582399122182,
+    "hit_rate": 0.68,
+    "average_alpha_30d": 0.07470937593800593,
+    "average_sharpe": 1.295197076751291,
+    "chained_total_return": 26.0997520657379,
+    "chained_cagr": 0.2742259555362776,
+    "chained_max_drawdown": 0.44568068109803616,
+    "num_vintages": 50
+  },
+  "latest_live_portfolio_date": "2026-03-12"
+}

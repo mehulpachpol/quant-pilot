@@ -1,0 +1,152 @@
+[discard] iter=1 metric=0.017215 avg30=2.92% desc=portfolio size 10->12; remove filter relative_volume_20; drop score term momentum_20 (rank)
+[discard] iter=2 metric=0.021051 avg30=3.42% desc=adv feature adv_20->adv_63
+[discard] iter=3 metric=0.020922 avg30=3.40% desc=remove filter price_vs_ma_200
+[discard] iter=4 metric=0.018255 avg30=3.04% desc=replace score feature momentum_63->distance_to_63d_high; drop score term volatility_20 (rank)
+[discard] iter=5 metric=0.017528 avg30=2.97% desc=tweak filter momentum_63 0.0->0.1; min mcap 10000000000->20000000000
+[discard] iter=6 metric=0.018282 avg30=3.11% desc=min adv 50000000->75000000; portfolio size 10->8
+[discard] iter=7 metric=0.018659 avg30=3.06% desc=tweak weight relative_volume_20 0.20->0.05
+[discard] iter=8 metric=0.014466 avg30=2.55% desc=switch transform volatility_20 rank->zscore; min mcap 10000000000->20000000000; switch transform relative_volume_20 rank->zscore
+[keep] iter=9 metric=0.021173 avg30=3.36% desc=drop score term volatility_20 (rank); tweak weight momentum_20 0.35->0.25
+[discard] iter=10 metric=0.017466 avg30=3.01% desc=drop score term relative_volume_20 (rank); replace score feature momentum_63->momentum_5; add filter positive_day_ratio_20 > 0.6
+[discard] iter=11 metric=0.021018 avg30=3.61% desc=drop score term distance_to_126d_high (rank); portfolio size 10->8
+[discard] iter=12 metric=0.020357 avg30=3.27% desc=remove filter distance_to_126d_high; tweak weight distance_to_126d_high 0.15->0.10
+[discard] iter=13 metric=0.020685 avg30=3.33% desc=remove filter momentum_63
+[discard] iter=14 metric=0.019297 avg30=3.33% desc=replace score feature distance_to_126d_high->price_vs_ma_20; add score term momentum_5 (zscore); replace score feature price_vs_ma_20->momentum_252
+[discard] iter=15 metric=0.015967 avg30=2.79% desc=portfolio size 10->8; replace score feature relative_volume_20->volatility_60
+[discard] iter=16 metric=0.021173 avg30=3.36% desc=add filter relative_volume_20 > 0.8
+[discard] iter=17 metric=0.019556 avg30=3.35% desc=add score term price_vs_ma_50 (rank); replace score feature momentum_63->momentum_5; switch transform price_vs_ma_50 rank->zscore
+[discard] iter=18 metric=0.021051 avg30=3.42% desc=adv feature adv_20->adv_63
+[discard] iter=19 metric=0.012938 avg30=2.32% desc=replace score feature momentum_63->volatility_10
+[discard] iter=20 metric=0.013015 avg30=2.21% desc=add score term volatility_10 (rank); switch transform volatility_10 rank->zscore
+[discard] iter=21 metric=0.020551 avg30=3.33% desc=tweak filter ma_50_over_ma_200 0.0->0.02; tweak filter price_vs_ma_200 0.0->0.05; adv feature adv_20->adv_63
+[discard] iter=22 metric=0.017873 avg30=3.06% desc=replace score feature distance_to_126d_high->volatility_60; add filter distance_to_63d_high > -0.08
+[discard] iter=23 metric=0.017001 avg30=3.00% desc=min adv 50000000->75000000; drop score term relative_volume_20 (rank)
+[discard] iter=24 metric=0.019381 avg30=3.10% desc=tweak filter momentum_63 0.0->0.15
+[discard] iter=25 metric=0.019557 avg30=3.13% desc=switch transform distance_to_126d_high rank->zscore; tweak weight momentum_20 0.25->0.35
+[discard] iter=26 metric=0.018547 avg30=3.01% desc=adv feature adv_20->adv_63; switch transform distance_to_126d_high rank->zscore
+[discard] iter=27 metric=0.020680 avg30=3.36% desc=switch transform momentum_20 rank->zscore; tweak filter momentum_63 0.0->0.15; add filter momentum_63 > 0.0
+[discard] iter=28 metric=0.016504 avg30=2.92% desc=add filter positive_day_ratio_20 > 0.65
+[discard] iter=29 metric=0.015592 avg30=2.68% desc=tweak filter distance_to_126d_high -0.08->-0.03; min mcap 10000000000->15000000000
+[discard] iter=30 metric=0.019394 avg30=3.19% desc=tweak weight relative_volume_20 0.20->0.30
+[discard] iter=31 metric=0.020933 avg30=3.46% desc=add score term ma_50_over_ma_200 (zscore); portfolio size 10->12
+[keep] iter=32 metric=0.021303 avg30=3.35% desc=add filter relative_volume_20 > 1.0; remove filter relative_volume_20; tweak filter price_vs_ma_200 0.0->0.05
+[discard] iter=33 metric=0.018916 avg30=3.07% desc=add score term volatility_20 (rank)
+[discard] iter=34 metric=0.011793 avg30=2.01% desc=replace score feature momentum_63->volatility_60; portfolio size 10->12
+[discard] iter=35 metric=0.017859 avg30=3.07% desc=drop score term momentum_20 (rank)
+[discard] iter=36 metric=0.017843 avg30=3.03% desc=drop score term distance_to_126d_high (rank); add score term price_vs_ma_20 (zscore); tweak filter relative_volume_20 0.9->1.1
+[discard] iter=37 metric=0.017349 avg30=2.93% desc=tweak filter relative_volume_20 0.9->1.0; min mcap 10000000000->15000000000
+[discard] iter=38 metric=0.020969 avg30=3.41% desc=tweak weight momentum_20 0.35->0.25; switch transform momentum_20 rank->zscore
+[keep] iter=39 metric=0.022298 avg30=3.61% desc=remove filter ma_50_over_ma_200; remove filter relative_volume_20
+[discard] iter=40 metric=0.022298 avg30=3.61% desc=no-op mutation fallback
+[keep] iter=41 metric=0.024284 avg30=3.82% desc=adv feature adv_20->adv_63; replace score feature distance_to_126d_high->volume_acceleration_10
+[keep] iter=42 metric=0.027791 avg30=4.27% desc=switch transform momentum_63 rank->zscore
+[discard] iter=43 metric=0.016400 avg30=2.74% desc=portfolio size 10->12; add score term distance_to_63d_high (zscore); min adv 50000000->75000000
+[discard] iter=44 metric=0.024410 avg30=4.05% desc=replace score feature momentum_63->momentum_20; min mcap 10000000000->15000000000
+[discard] iter=45 metric=0.027329 avg30=4.21% desc=add filter price_vs_ma_50 > 0.02; add score term distance_to_126d_high (rank)
+[discard] iter=46 metric=0.027791 avg30=4.27% desc=no-op mutation fallback
+[discard] iter=47 metric=0.016024 avg30=2.57% desc=remove filter relative_volume_20; add score term volatility_20 (zscore); add filter positive_day_ratio_20 > 0.55
+[discard] iter=48 metric=0.017859 avg30=3.08% desc=tweak filter relative_volume_20 0.9->1.1; drop score term momentum_20 (rank); add score term momentum_5 (zscore)
+[discard] iter=49 metric=0.027791 avg30=4.27% desc=no-op mutation fallback
+[discard] iter=50 metric=0.025023 avg30=3.93% desc=min adv 50000000->75000000
+[discard] iter=51 metric=0.027378 avg30=4.24% desc=add score term momentum_63 (rank)
+[discard] iter=52 metric=0.021838 avg30=3.53% desc=switch transform momentum_63 zscore->rank; tweak filter distance_to_126d_high -0.08->-0.03; tweak filter momentum_63 0.0->0.15
+[keep] iter=53 metric=0.028127 avg30=4.32% desc=add filter momentum_20 > 0.0
+[discard] iter=54 metric=0.026696 avg30=4.28% desc=replace score feature momentum_20->momentum_252
+[discard] iter=55 metric=0.019574 avg30=3.26% desc=min mcap 10000000000->15000000000; tweak weight relative_volume_20 0.20->0.15; portfolio size 10->8
+[keep] iter=56 metric=0.028913 avg30=4.39% desc=add filter price_vs_ma_50 > 0.05
+[discard] iter=57 metric=0.022014 avg30=3.81% desc=add filter positive_day_ratio_20 > 0.65; switch transform volume_acceleration_10 rank->zscore; replace score feature momentum_20->ma_50_over_ma_200
+[discard] iter=58 metric=0.020386 avg30=3.34% desc=switch transform momentum_20 rank->zscore; tweak filter momentum_63 0.0->0.1; add filter momentum_20 > 0.03
+[discard] iter=59 metric=0.026366 avg30=4.21% desc=switch transform volume_acceleration_10 rank->zscore; tweak weight volume_acceleration_10 0.15->0.30
+[discard] iter=60 metric=0.021062 avg30=3.51% desc=replace score feature momentum_63->momentum_10; remove filter ma_50_over_ma_200; portfolio size 10->8
+[keep] iter=61 metric=0.030940 avg30=4.61% desc=replace score feature momentum_20->positive_day_ratio_20; add filter distance_to_126d_high > -0.1; drop score term positive_day_ratio_20 (rank)
+[discard] iter=62 metric=0.021888 avg30=3.59% desc=portfolio size 10->8; add score term momentum_252 (rank)
+[keep] iter=63 metric=0.031114 avg30=4.67% desc=tweak filter price_vs_ma_200 0.0->0.05; replace score feature volatility_20->momentum_20
+[discard] iter=64 metric=0.028581 avg30=4.40% desc=portfolio size 10->12; replace score feature relative_volume_20->volume_acceleration_10
+[keep] iter=65 metric=0.032324 avg30=4.78% desc=remove filter momentum_63; drop score term relative_volume_20 (rank)
+[discard] iter=66 metric=0.030905 avg30=4.75% desc=tweak weight volume_acceleration_10 0.15->0.25; remove filter momentum_20
+[discard] iter=67 metric=0.032309 avg30=4.85% desc=tweak weight momentum_63 0.25->0.35
+[discard] iter=68 metric=0.031155 avg30=4.64% desc=add score term volatility_10 (rank); add filter price_vs_ma_50 > 0.0
+[discard] iter=69 metric=0.017442 avg30=3.03% desc=drop score term volatility_20 (rank); replace score feature distance_to_126d_high->ma_50_over_ma_200; switch transform relative_volume_20 rank->zscore
+[discard] iter=70 metric=0.025503 avg30=4.04% desc=switch transform momentum_63 zscore->rank
+[keep] iter=71 metric=0.032646 avg30=4.94% desc=replace score feature momentum_20->positive_day_ratio_20; tweak weight volume_acceleration_10 0.15->0.25; tweak weight positive_day_ratio_20 -0.05->-0.05
+[discard] iter=72 metric=0.027205 avg30=4.24% desc=replace score feature volume_acceleration_10->distance_to_126d_high; tweak weight momentum_63 0.25->0.30; min mcap 10000000000->20000000000
+[discard] iter=73 metric=0.032088 avg30=4.84% desc=remove filter momentum_20
+[discard] iter=74 metric=0.028178 avg30=4.33% desc=portfolio size 10->12; add score term volatility_20 (rank)
+[discard] iter=75 metric=0.030518 avg30=4.66% desc=add filter ma_50_over_ma_200 > 0.0; remove filter momentum_20
+[discard] iter=76 metric=0.022648 avg30=3.52% desc=remove filter relative_volume_20; tweak weight distance_to_126d_high 0.15->0.20; replace score feature momentum_63->price_vs_ma_200
+[discard] iter=77 metric=0.030959 avg30=4.78% desc=remove filter momentum_20; remove filter distance_to_126d_high
+[discard] iter=78 metric=0.031876 avg30=4.80% desc=replace score feature volume_acceleration_10->traded_value_ratio_20
+[discard] iter=79 metric=0.031793 avg30=4.94% desc=portfolio size 10->8; tweak filter price_vs_ma_200 0.05->0.0
+[discard] iter=80 metric=0.031185 avg30=4.71% desc=remove filter price_vs_ma_50
+[discard] iter=81 metric=0.016966 avg30=2.91% desc=drop score term volatility_20 (rank); replace score feature momentum_63->ma_50_over_ma_200
+[discard] iter=82 metric=0.029352 avg30=4.59% desc=min mcap 10000000000->15000000000
+[discard] iter=83 metric=0.029352 avg30=4.59% desc=min mcap 10000000000->15000000000
+[discard] iter=84 metric=0.023202 avg30=3.63% desc=switch transform momentum_63 zscore->rank; add filter volatility_20 < 0.65; add score term momentum_20 (rank)
+[discard] iter=85 metric=0.025556 avg30=4.16% desc=min adv 50000000->100000000
+[discard] iter=86 metric=0.031043 avg30=4.68% desc=switch transform positive_day_ratio_20 rank->zscore; remove filter distance_to_126d_high; portfolio size 10->12
+[discard] iter=87 metric=0.023956 avg30=3.85% desc=switch transform momentum_63 zscore->rank
+[discard] iter=88 metric=0.021324 avg30=3.31% desc=replace score feature momentum_63->positive_day_ratio_20
+[discard] iter=89 metric=0.030713 avg30=4.85% desc=remove filter price_vs_ma_200; min mcap 10000000000->15000000000; portfolio size 10->8
+[discard] iter=90 metric=0.030713 avg30=4.61% desc=tweak weight volume_acceleration_10 0.25->0.35; tweak filter price_vs_ma_200 0.05->0.0
+[discard] iter=91 metric=0.030880 avg30=4.83% desc=portfolio size 10->8
+[discard] iter=92 metric=0.030190 avg30=4.54% desc=portfolio size 10->12; switch transform positive_day_ratio_20 rank->zscore
+[discard] iter=93 metric=0.030880 avg30=4.83% desc=portfolio size 10->8
+[discard] iter=94 metric=0.028281 avg30=4.39% desc=portfolio size 10->12; remove filter price_vs_ma_50
+[discard] iter=95 metric=0.029213 avg30=4.45% desc=replace score feature positive_day_ratio_20->ma_50_over_ma_200; add score term volatility_10 (zscore); add score term momentum_120 (zscore)
+[discard] iter=96 metric=0.027469 avg30=4.33% desc=min mcap 10000000000->20000000000
+[discard] iter=97 metric=0.019448 avg30=3.21% desc=portfolio size 10->8
+[discard] iter=98 metric=0.026798 avg30=4.11% desc=switch transform volume_acceleration_10 rank->zscore; min mcap 10000000000->15000000000
+[discard] iter=99 metric=0.021584 avg30=3.46% desc=tweak filter distance_to_126d_high -0.1->-0.08; tweak filter distance_to_126d_high -0.08->-0.03
+[discard] iter=100 metric=0.017358 avg30=2.90% desc=add score term distance_to_126d_high (zscore); portfolio size 10->12
+[discard] iter=101 metric=0.025413 avg30=3.99% desc=portfolio size 10->12; add filter volatility_20 < 0.65
+[discard] iter=102 metric=0.020065 avg30=3.38% desc=replace score feature momentum_63->momentum_10; remove filter price_vs_ma_50; add score term volume_acceleration_10 (zscore)
+[discard] iter=103 metric=0.029212 avg30=4.66% desc=replace score feature positive_day_ratio_20->volatility_20; tweak filter price_vs_ma_200 0.05->0.0; tweak filter distance_to_126d_high -0.08->-0.1
+[discard] iter=104 metric=0.019097 avg30=3.17% desc=tweak filter momentum_63 0.0->0.15; add score term momentum_252 (zscore)
+[discard] iter=105 metric=0.032646 avg30=4.94% desc=portfolio size 10->12; portfolio size 12->10
+[discard] iter=106 metric=0.031329 avg30=4.63% desc=tweak weight positive_day_ratio_20 -0.05->-0.15; portfolio size 10->12
+[discard] iter=107 metric=0.023928 avg30=3.85% desc=switch transform momentum_63 zscore->rank; tweak weight volume_acceleration_10 0.25->0.30
+[discard] iter=108 metric=0.022845 avg30=3.77% desc=remove filter price_vs_ma_50; remove filter price_vs_ma_200; add filter volatility_20 < 0.55
+[discard] iter=109 metric=0.022612 avg30=3.75% desc=switch transform momentum_63 zscore->rank; remove filter momentum_20
+[discard] iter=110 metric=0.026722 avg30=4.28% desc=adv feature adv_63->adv_20; min adv 50000000->75000000
+[discard] iter=111 metric=0.019608 avg30=3.25% desc=add filter price_vs_ma_200 > 0.05; min adv 50000000->75000000
+[discard] iter=112 metric=0.029919 avg30=4.67% desc=remove filter price_vs_ma_200; remove filter price_vs_ma_50
+[discard] iter=113 metric=0.032296 avg30=4.88% desc=add score term momentum_252 (rank)
+[discard] iter=114 metric=0.032295 avg30=4.86% desc=switch transform positive_day_ratio_20 rank->zscore; remove filter distance_to_126d_high; remove filter price_vs_ma_200
+[discard] iter=115 metric=0.019902 avg30=3.24% desc=add score term positive_day_ratio_20 (rank); add filter price_vs_ma_200 > 0.05
+[discard] iter=116 metric=0.028820 avg30=4.28% desc=add filter distance_to_63d_high > -0.05; switch transform volume_acceleration_10 rank->zscore; add score term price_vs_ma_50 (rank)
+[discard] iter=117 metric=0.021840 avg30=3.61% desc=min adv 50000000->75000000; switch transform momentum_63 zscore->rank
+[discard] iter=118 metric=0.029049 avg30=4.36% desc=tweak weight volume_acceleration_10 0.25->0.10; portfolio size 10->12; replace score feature volume_acceleration_10->volatility_10
+[discard] iter=119 metric=0.032060 avg30=4.78% desc=switch transform positive_day_ratio_20 rank->zscore; remove filter distance_to_126d_high; tweak weight positive_day_ratio_20 -0.05->-0.10
+[discard] iter=120 metric=0.020359 avg30=3.33% desc=tweak filter momentum_63 0.0->0.1
+[discard] iter=121 metric=0.030115 avg30=4.54% desc=add filter momentum_20 > 0.05; tweak filter momentum_20 0.0->0.05; add score term momentum_63 (rank)
+[discard] iter=122 metric=0.032646 avg30=4.94% desc=no-op mutation fallback
+[discard] iter=123 metric=0.018917 avg30=3.12% desc=tweak filter ma_50_over_ma_200 0.0->0.02; switch transform volatility_20 rank->zscore
+[keep] iter=124 metric=0.032646 avg30=4.94% desc=remove filter distance_to_126d_high
+[discard] iter=125 metric=0.017981 avg30=3.07% desc=replace score feature momentum_63->relative_volume_20; portfolio size 10->8; switch transform positive_day_ratio_20 rank->zscore
+[discard] iter=126 metric=0.032618 avg30=5.03% desc=portfolio size 10->8; replace score feature volume_acceleration_10->positive_day_ratio_20
+[discard] iter=127 metric=0.023956 avg30=3.85% desc=switch transform momentum_63 zscore->rank; portfolio size 10->8; portfolio size 8->10
+[discard] iter=128 metric=0.022390 avg30=3.74% desc=add filter relative_volume_20 > 0.9; portfolio size 10->8
+[discard] iter=129 metric=0.032646 avg30=4.94% desc=no-op mutation fallback
+[discard] iter=130 metric=0.031185 avg30=4.71% desc=remove filter price_vs_ma_50
+[discard] iter=131 metric=0.032088 avg30=4.84% desc=remove filter momentum_20
+[discard] iter=132 metric=0.032527 avg30=4.84% desc=tweak weight momentum_63 0.25->0.35; tweak filter price_vs_ma_200 0.05->0.0
+[discard] iter=133 metric=0.016471 avg30=2.67% desc=add filter volatility_20 < 0.35
+[discard] iter=134 metric=0.028843 avg30=4.56% desc=add score term price_vs_ma_20 (zscore)
+[discard] iter=135 metric=0.031203 avg30=4.73% desc=tweak weight positive_day_ratio_20 -0.05->-0.10
+[discard] iter=136 metric=0.032646 avg30=4.94% desc=no-op mutation fallback
+[discard] iter=137 metric=0.028551 avg30=4.57% desc=switch transform positive_day_ratio_20 rank->zscore; remove filter distance_to_126d_high
+[discard] iter=138 metric=0.027988 avg30=4.42% desc=add score term momentum_20 (rank); replace score feature momentum_20->distance_to_126d_high; replace score feature volume_acceleration_10->distance_to_126d_high
+[discard] iter=139 metric=0.025686 avg30=4.07% desc=tweak filter momentum_20 0.0->0.08; remove filter distance_to_126d_high
+[discard] iter=140 metric=0.032646 avg30=4.94% desc=no-op mutation fallback
+[discard] iter=141 metric=0.023956 avg30=3.85% desc=switch transform momentum_63 zscore->rank
+[discard] iter=142 metric=0.032646 avg30=4.94% desc=no-op mutation fallback
+[discard] iter=143 metric=0.011393 avg30=1.95% desc=portfolio size 10->8; replace score feature momentum_63->volatility_20
+[discard] iter=144 metric=0.016616 avg30=2.92% desc=drop score term momentum_20 (rank)
+[discard] iter=145 metric=0.032262 avg30=4.92% desc=add score term volatility_60 (rank); portfolio size 10->8
+[discard] iter=146 metric=0.032082 avg30=4.81% desc=add score term momentum_5 (rank)
+[discard] iter=147 metric=0.024089 avg30=3.88% desc=add score term traded_value_ratio_20 (zscore); add score term volume_acceleration_10 (zscore)
+[discard] iter=148 metric=0.020779 avg30=3.39% desc=add filter ma_50_over_ma_200 > 0.02
+[discard] iter=149 metric=0.020067 avg30=3.34% desc=tweak filter distance_to_126d_high -0.08->-0.1; tweak weight momentum_20 0.35->0.40; min adv 50000000->75000000
+[keep] iter=150 metric=0.033019 avg30=5.16% desc=add score term volatility_60 (rank); portfolio size 10->8; add score term momentum_252 (rank)
+[discard] iter=151 metric=0.027296 avg30=4.30% desc=portfolio size 8->12; min mcap 10000000000->20000000000; replace score feature volatility_60->distance_to_63d_high
+[discard] iter=152 metric=0.028124 avg30=4.61% desc=replace score feature positive_day_ratio_20->momentum_63; min mcap 10000000000->20000000000

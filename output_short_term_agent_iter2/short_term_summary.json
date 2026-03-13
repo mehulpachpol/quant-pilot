@@ -1,0 +1,93 @@
+{
+  "strategy": {
+    "name": "agent_iter_monthly_quality_v2",
+    "description": "Iteration 2: monthly breakout quality with volatility contraction and stronger trend extension.",
+    "portfolio_size": 1,
+    "holding_days": 30,
+    "entry_frequency": "M",
+    "min_vintages": 50,
+    "min_market_cap_inr": 10000000000.0,
+    "min_adv_inr": 50000000.0,
+    "adv_feature": "adv_63",
+    "filters": [
+      {
+        "feature": "price_vs_ma_200",
+        "operator": ">",
+        "value": 0.1,
+        "rhs_feature": null
+      },
+      {
+        "feature": "distance_to_126d_high",
+        "operator": ">",
+        "value": -0.02,
+        "rhs_feature": null
+      },
+      {
+        "feature": "momentum_20",
+        "operator": ">",
+        "value": 0.1,
+        "rhs_feature": null
+      },
+      {
+        "feature": "price_vs_ma_50",
+        "operator": ">",
+        "value": 0.2,
+        "rhs_feature": null
+      },
+      {
+        "feature": "relative_volume_20",
+        "operator": ">",
+        "value": 1.2,
+        "rhs_feature": null
+      },
+      {
+        "feature": "volume_acceleration_10",
+        "operator": ">",
+        "value": 0.2,
+        "rhs_feature": null
+      },
+      {
+        "feature": "momentum_63",
+        "operator": ">",
+        "value": 0.05,
+        "rhs_feature": null
+      }
+    ],
+    "score_terms": [
+      {
+        "feature": "ma_50_over_ma_200",
+        "transform": "rank",
+        "weight": 0.2
+      },
+      {
+        "feature": "volatility_ratio_10_60",
+        "transform": "rank",
+        "weight": -0.15
+      },
+      {
+        "feature": "price_vs_ma_50",
+        "transform": "rank",
+        "weight": 0.1
+      },
+      {
+        "feature": "volatility_60",
+        "transform": "rank",
+        "weight": -0.1
+      }
+    ]
+  },
+  "summary": {
+    "metric": 0.03985120147554754,
+    "average_total_return_30d": 0.08868521661664228,
+    "median_total_return_30d": 0.051307225962830216,
+    "worst_decile_return_30d": -0.14310549280760282,
+    "hit_rate": 0.6,
+    "average_alpha_30d": 0.07352006929313536,
+    "average_sharpe": 1.231150269086966,
+    "chained_total_return": 170.9437608600392,
+    "chained_cagr": 0.47668466540404064,
+    "chained_max_drawdown": 0.6270247425679624,
+    "num_vintages": 120
+  },
+  "latest_live_portfolio_date": "2026-03-12"
+}

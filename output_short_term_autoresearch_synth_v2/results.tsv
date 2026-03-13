@@ -1,0 +1,5 @@
+run_id	timestamp_utc	strategy_name	metric	avg_total_return_30d	hit_rate	median_total_return_30d	worst_decile_return_30d	avg_alpha_30d	num_vintages	status	description
+st30-20260312-182732	2026-03-12T18:27:32.853346+00:00	short_term_auto_00001	0.004472	0.007963	0.615385	0.008414	-0.047389	0.004098	78	keep	autoresearch startup baseline
+st30-20260312-182733	2026-03-12T18:27:33.344743+00:00	short_term_auto_00001	0.004860	0.008648	0.615385	0.009284	-0.047389	0.004782	78	keep	switch transform relative_volume_20 zscore->rank; remove filter price_vs_ma_200
+st30-20260312-182733	2026-03-12T18:27:33.885265+00:00	short_term_auto_00002	0.002970	0.006468	0.513514	0.001743	-0.062159	0.002509	74	discard	min adv 50000000->75000000; tweak filter ma_50_over_ma_200 0.0->0.05
+st30-20260312-182734	2026-03-12T18:27:34.454837+00:00	short_term_auto_00003	0.004771	0.008763	0.602564	0.009644	-0.056021	0.004897	78	discard	portfolio size 10->8; add score term positive_day_ratio_20 (zscore); add filter volatility_20 < 0.65

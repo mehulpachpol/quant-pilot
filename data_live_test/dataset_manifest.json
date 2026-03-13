@@ -1,0 +1,28 @@
+{
+  "summary": {
+    "universe_size": 5,
+    "price_rows": 1136,
+    "fundamental_rows": 31,
+    "benchmark_rows": 245,
+    "failure_rows": 0,
+    "output_dir": "data_live_test"
+  },
+  "sources": {
+    "nse_universe": [
+      {
+        "name": "nifty500",
+        "page_url": "https://www.niftyindices.com/indices/equity/broad-based-indices/nifty-500",
+        "csv_url": "https://www.niftyindices.com/IndexConstituent/ind_nifty500list.csv"
+      },
+      {
+        "name": "niftysmallcap250",
+        "page_url": "https://www.niftyindices.com/indices/equity/broad-based-indices/niftysmallcap250",
+        "csv_url": "https://www.niftyindices.com/IndexConstituent/ind_niftysmallcap250list.csv"
+      }
+    ],
+    "yahoo_finance": {
+      "benchmark_symbol": "^NSEI",
+      "available_date_note": "Quarterly fundamentals use an approximate available_date of report_date + 45 days because Yahoo statement tables do not provide a reliable historical filing date."
+    }
+  }
+}

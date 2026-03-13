@@ -1,0 +1,83 @@
+{
+  "strategy": {
+    "name": "agent_iter_weekly_quality_v1",
+    "description": "Iteration 3: weekly one-stock quality breakout using simple trend ranking.",
+    "portfolio_size": 1,
+    "holding_days": 30,
+    "entry_frequency": "W",
+    "min_vintages": 50,
+    "min_market_cap_inr": 10000000000.0,
+    "min_adv_inr": 50000000.0,
+    "adv_feature": "adv_63",
+    "filters": [
+      {
+        "feature": "price_vs_ma_200",
+        "operator": ">",
+        "value": 0.05,
+        "rhs_feature": null
+      },
+      {
+        "feature": "distance_to_126d_high",
+        "operator": ">",
+        "value": -0.08,
+        "rhs_feature": null
+      },
+      {
+        "feature": "momentum_20",
+        "operator": ">",
+        "value": 0.08,
+        "rhs_feature": null
+      },
+      {
+        "feature": "price_vs_ma_50",
+        "operator": ">",
+        "value": 0.15,
+        "rhs_feature": null
+      },
+      {
+        "feature": "relative_volume_20",
+        "operator": ">",
+        "value": 0.9,
+        "rhs_feature": null
+      },
+      {
+        "feature": "volume_acceleration_10",
+        "operator": ">",
+        "value": 0.0,
+        "rhs_feature": null
+      },
+      {
+        "feature": "momentum_63",
+        "operator": ">",
+        "value": 0.05,
+        "rhs_feature": null
+      }
+    ],
+    "score_terms": [
+      {
+        "feature": "ma_50_over_ma_200",
+        "transform": "rank",
+        "weight": 0.2
+      },
+      {
+        "feature": "price_vs_ma_200",
+        "transform": "rank",
+        "weight": 0.2
+      }
+    ]
+  },
+  "summary": {
+    "metric": 0.017488792870077742,
+    "average_total_return_30d": 0.04570975673849411,
+    "median_total_return_30d": 0.015066578061804226,
+    "worst_decile_return_30d": -0.17402475326567948,
+    "hit_rate": 0.5296052631578947,
+    "average_alpha_30d": 0.03193871442939269,
+    "average_sharpe": 0.5795483078691813,
+    "chained_total_return": 30.464174116189124,
+    "chained_cagr": 0.287950105960902,
+    "chained_max_drawdown": 0.6053294867115557,
+    "num_vintages": 608
+  },
+  "latest_live_portfolio_date": "2026-03-12"
+}

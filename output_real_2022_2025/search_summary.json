@@ -1,0 +1,84 @@
+{
+  "best_expression": "rank(momentum_252)",
+  "reward": 0.07277833179108381,
+  "raw_reward": 0.24359983844658878,
+  "consistency": 0.8962854686831951,
+  "penalty": 0.3333333333333333,
+  "hit_rate": 1.0,
+  "num_vintages": 4,
+  "full_sample_stats": {
+    "total_return": 1.10919590286462,
+    "cagr": 0.20824179541939136,
+    "volatility": 0.28451005399945883,
+    "sharpe": 0.8206314248833283,
+    "max_drawdown": 0.37422561227628837,
+    "benchmark_cagr": 0.07975083128813476,
+    "alpha": 0.1284909641312566
+  },
+  "forward_summary": {
+    "average_total_return": 1.608674002276694,
+    "average_cagr": 0.37351730686425094,
+    "average_volatility": 0.28778943861248535,
+    "average_sharpe": 1.267923526332903,
+    "average_max_drawdown": 0.3616094238732826,
+    "average_benchmark_cagr": 0.13393144469087764,
+    "average_alpha": 0.2395858621733733,
+    "hit_rate": 1.0,
+    "num_vintages": 4
+  },
+  "vintages": [
+    {
+      "start_date": "2022-03-31",
+      "end_date": "2025-03-28",
+      "stats": {
+        "total_return": 1.0345613473511839,
+        "cagr": 0.2681677348076894,
+        "volatility": 0.29511085260419057,
+        "sharpe": 0.9686348008881858,
+        "max_drawdown": 0.37422561227628837,
+        "benchmark_cagr": 0.1046777600765314,
+        "alpha": 0.163489974731158
+      }
+    },
+    {
+      "start_date": "2022-06-30",
+      "end_date": "2025-06-30",
+      "stats": {
+        "total_return": 2.2112476111238464,
+        "cagr": 0.47573012767643164,
+        "volatility": 0.28611223267175734,
+        "sharpe": 1.5355721367947057,
+        "max_drawdown": 0.35740402773894775,
+        "benchmark_cagr": 0.1738695891993669,
+        "alpha": 0.30186053847706473
+      }
+    },
+    {
+      "start_date": "2022-09-30",
+      "end_date": "2025-09-30",
+      "stats": {
+        "total_return": 1.661439543567551,
+        "cagr": 0.3869540331400192,
+        "volatility": 0.2856196296405485,
+        "sharpe": 1.3116330340791602,
+        "max_drawdown": 0.3574040277389475,
+        "benchmark_cagr": 0.12951557080811105,
+        "alpha": 0.25743846233190815
+      }
+    },
+    {
+      "start_date": "2022-12-30",
+      "end_date": "2025-12-30",
+      "stats": {
+        "total_return": 1.5274475070641955,
+        "cagr": 0.36321733183286353,
+        "volatility": 0.284315039533445,
+        "sharpe": 1.25585413356956,
+        "max_drawdown": 0.35740402773894675,
+        "benchmark_cagr": 0.12766285867950122,
+        "alpha": 0.2355544731533623
+      }
+    }
+  ],
+  "output_dir": "output_real_2022_2025"
+}

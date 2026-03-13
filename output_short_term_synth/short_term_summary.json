@@ -1,0 +1,86 @@
+{
+  "strategy": {
+    "name": "breakout_continuation_v1",
+    "description": "30-day breakout continuation with volume confirmation and long-term trend filter.",
+    "portfolio_size": 10,
+    "holding_days": 30,
+    "entry_frequency": "M",
+    "min_vintages": 50,
+    "min_market_cap_inr": 10000000000.0,
+    "min_adv_inr": 50000000.0,
+    "adv_feature": "adv_20",
+    "filters": [
+      {
+        "feature": "price_vs_ma_200",
+        "operator": ">",
+        "value": 0.0,
+        "rhs_feature": null
+      },
+      {
+        "feature": "ma_50_over_ma_200",
+        "operator": ">",
+        "value": 0.0,
+        "rhs_feature": null
+      },
+      {
+        "feature": "momentum_63",
+        "operator": ">",
+        "value": 0.0,
+        "rhs_feature": null
+      },
+      {
+        "feature": "distance_to_126d_high",
+        "operator": ">",
+        "value": -0.08,
+        "rhs_feature": null
+      },
+      {
+        "feature": "relative_volume_20",
+        "operator": ">",
+        "value": 0.9,
+        "rhs_feature": null
+      }
+    ],
+    "score_terms": [
+      {
+        "feature": "momentum_20",
+        "transform": "rank",
+        "weight": 0.35
+      },
+      {
+        "feature": "momentum_63",
+        "transform": "rank",
+        "weight": 0.25
+      },
+      {
+        "feature": "relative_volume_20",
+        "transform": "rank",
+        "weight": 0.2
+      },
+      {
+        "feature": "distance_to_126d_high",
+        "transform": "rank",
+        "weight": 0.15
+      },
+      {
+        "feature": "volatility_20",
+        "transform": "rank",
+        "weight": -0.05
+      }
+    ]
+  },
+  "summary": {
+    "metric": 0.0024601788634146284,
+    "average_total_return_30d": 0.004891798804694911,
+    "median_total_return_30d": 0.0022502068517105123,
+    "worst_decile_return_30d": -0.04792165018903329,
+    "hit_rate": 0.5512820512820513,
+    "average_alpha_30d": 0.0010260013717095947,
+    "average_sharpe": 0.5344696966870786,
+    "chained_total_return": 0.12483530536017029,
+    "chained_cagr": 0.018178677565590773,
+    "chained_max_drawdown": 0.3286737945182171,
+    "num_vintages": 78
+  },
+  "latest_live_portfolio_date": "2022-12-30"
+}

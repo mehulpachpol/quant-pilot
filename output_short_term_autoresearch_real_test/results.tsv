@@ -1,0 +1,7 @@
+run_id	timestamp_utc	strategy_name	metric	avg_total_return_30d	hit_rate	median_total_return_30d	worst_decile_return_30d	avg_alpha_30d	num_vintages	status	description
+st30-20260312-182754	2026-03-12T18:27:54.994756+00:00	short_term_auto_00001	0.016942	0.028557	0.670732	0.031574	-0.062363	0.012310	164	keep	autoresearch startup baseline
+st30-20260312-182756	2026-03-12T18:27:56.409724+00:00	short_term_auto_00001	0.014999	0.025503	0.664634	0.027731	-0.062144	0.009256	164	discard	portfolio size 10->8; portfolio size 8->12; drop score term momentum_20 (rank)
+st30-20260312-182757	2026-03-12T18:27:57.507226+00:00	short_term_auto_00002	0.016942	0.028557	0.670732	0.031574	-0.062363	0.012310	164	keep	add filter distance_to_63d_high > -0.08
+st30-20260312-182758	2026-03-12T18:27:58.549227+00:00	short_term_auto_00003	0.015613	0.026271	0.670732	0.022464	-0.060676	0.010024	164	discard	adv feature adv_20->adv_63; min mcap 10000000000->15000000000; switch transform volatility_20 rank->zscore
+st30-20260312-182759	2026-03-12T18:27:59.494306+00:00	short_term_auto_00004	0.017952	0.030141	0.676829	0.032239	-0.069649	0.013894	164	keep	switch transform momentum_63 rank->zscore; portfolio size 10->12
+st30-20260312-182800	2026-03-12T18:28:00.455970+00:00	short_term_auto_00005	0.018985	0.032206	0.670732	0.028390	-0.061307	0.015959	164	keep	portfolio size 12->8; min mcap 10000000000->20000000000

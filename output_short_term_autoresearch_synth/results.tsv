@@ -1,0 +1,4 @@
+st30-20260312-182708	2026-03-12T18:27:08.252377+00:00	breakout_continuation_v1	0.002460	0.004892	0.551282	0.002250	-0.047922	0.001026	78	keep	autoresearch startup baseline
+st30-20260312-182708	2026-03-12T18:27:08.828532+00:00	short_term_auto_00001	0.004472	0.007963	0.615385	0.008414	-0.047389	0.004098	78	keep	switch transform relative_volume_20 rank->zscore; add filter distance_to_126d_high > -0.05; tweak weight relative_volume_20 0.20->0.05
+st30-20260312-182709	2026-03-12T18:27:09.523847+00:00	short_term_auto_00002	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0	crash	tweak weight relative_volume_20 0.20->0.05; remove filter relative_volume_20 | error: 'metric'
+st30-20260312-182710	2026-03-12T18:27:10.085395+00:00	short_term_auto_00003	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0	crash	replace score feature momentum_20->price_vs_ma_20; switch transform distance_to_126d_high rank->zscore; adv feature adv_20->adv_63 | error: 'metric'

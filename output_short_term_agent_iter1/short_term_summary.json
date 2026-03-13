@@ -1,0 +1,88 @@
+{
+  "strategy": {
+    "name": "agent_iter_monthly_concentrated_v1",
+    "description": "Iteration 1: concentrated monthly breakout with strong price extension and volume confirmation.",
+    "portfolio_size": 1,
+    "holding_days": 30,
+    "entry_frequency": "M",
+    "min_vintages": 50,
+    "min_market_cap_inr": 10000000000.0,
+    "min_adv_inr": 50000000.0,
+    "adv_feature": "adv_63",
+    "filters": [
+      {
+        "feature": "price_vs_ma_200",
+        "operator": ">",
+        "value": 0.05,
+        "rhs_feature": null
+      },
+      {
+        "feature": "distance_to_126d_high",
+        "operator": ">",
+        "value": -0.05,
+        "rhs_feature": null
+      },
+      {
+        "feature": "momentum_20",
+        "operator": ">",
+        "value": 0.05,
+        "rhs_feature": null
+      },
+      {
+        "feature": "price_vs_ma_50",
+        "operator": ">",
+        "value": 0.15,
+        "rhs_feature": null
+      },
+      {
+        "feature": "relative_volume_20",
+        "operator": ">",
+        "value": 0.9,
+        "rhs_feature": null
+      },
+      {
+        "feature": "volume_acceleration_10",
+        "operator": ">",
+        "value": 0.1,
+        "rhs_feature": null
+      },
+      {
+        "feature": "momentum_63",
+        "operator": ">",
+        "value": 0.1,
+        "rhs_feature": null
+      }
+    ],
+    "score_terms": [
+      {
+        "feature": "price_vs_ma_200",
+        "transform": "rank",
+        "weight": 0.2
+      },
+      {
+        "feature": "ma_50_over_ma_200",
+        "transform": "rank",
+        "weight": 0.2
+      },
+      {
+        "feature": "price_vs_ma_50",
+        "transform": "rank",
+        "weight": 0.05
+      }
+    ]
+  },
+  "summary": {
+    "metric": 0.03945087864772325,
+    "average_total_return_30d": 0.08776143706841982,
+    "median_total_return_30d": 0.05069508278330037,
+    "worst_decile_return_30d": -0.13348004158786086,
+    "hit_rate": 0.5957446808510638,
+    "average_alpha_30d": 0.07402718637855112,
+    "average_sharpe": 1.1823709782789291,
+    "chained_total_return": 223.5236118272684,
+    "chained_cagr": 0.48464422276649377,
+    "chained_max_drawdown": 0.6763742927454643,
+    "num_vintages": 141
+  },
+  "latest_live_portfolio_date": "2026-03-12"
+}

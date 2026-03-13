@@ -1,0 +1,253 @@
+# QuantPilot
+
+QuantPilot is an autonomous factor-discovery and backtesting system for Indian equities. It searches over stock-ranking expressions, evaluates them on quarterly rebalanced portfolios, penalizes complexity, and exports the best factors plus the final top-10 portfolio.
+
+The system is built for two modes:
+
+- real research using local point-in-time market and fundamentals data for Indian stocks
+- a synthetic demo mode that generates a realistic enough dataset to exercise the full loop end to end
+
+It also now includes a short-term research harness for 30-trading-day stock selection with:
+
+- a fixed experiment charter in `program.md`
+- a cross-agent handoff workflow in `agent_loop.md`
+- a mutable strategy spec in `strategy.md`
+- append-only experiment tracking in `results.tsv` and `research_log.md`
+- monthly rolling evaluation over at least 50 historical entry instances
+
+It also includes a dataset builder that can fetch a free, reproducible research dataset using:
+
+- official NSE constituent CSVs for the stock universe
+- Yahoo Finance via `yfinance` for daily prices, benchmark history, quarterly statements, and shares history
+
+## What It Does
+
+- loads daily prices, volume, market cap, benchmark data, and historical fundamentals
+- constructs a point-in-time quarterly feature panel
+- generates factor expressions from a grammar
+- mutates and combines high-performing factors
+- simulates equal-weight top-10 portfolios versus a Nifty 50 benchmark
+- scores factors on rolling forward 3-year vintages instead of optimizing only for one chained historical backtest
+- exports leaderboard tables, full-sample equity curves, forward-vintage outcomes, and the current recommended portfolio
+
+## Expected Real-Data Schema
+
+Place files under `data/` in CSV or Parquet form.
+
+`prices.*`
+
+- `date`
+- `symbol`
+- `close`
+- `volume`
+- `market_cap`
+
+`fundamentals.*`
+
+- `symbol`
+- `report_date`
+- `available_date`
+- `revenue`
+- `ebitda`
+- `net_income`
+- `eps`
+- `free_cash_flow`
+- `total_debt`
+- `equity`
+- `total_assets`
+- `capex`
+- `shares_outstanding`
+
+Optional fundamental columns that improve derived metrics:
+
+- `cash`
+- `ebit`
+- `invested_capital`
+
+`benchmark.*`
+
+- `date`
+- `close`
+
+Optional `universe.*`
+
+- `symbol`
+
+If `universe.*` is omitted, the system uses all stocks that pass the liquidity and market-cap filters.
+
+## Install
+
+```bash
+pip install -e .[dev]
+```
+
+## Run With Synthetic Demo Data
+
+```bash
+quantpilot run --synthetic --iterations 250 --synthetic-stocks 120
+```
+
+This writes artifacts into `output/`.
+
+## Run With Real Data
+
+```bash
+quantpilot run --data-dir data --iterations 2500 --top-n 10
+```
+
+Useful options:
+
+- `--start-date 2012-01-01`
+- `--end-date 2025-12-31`
+- `--top-n 10`
+- `--forward-horizon-years 3`
+- `--min-forward-vintages 8`
+- `--elite-size 50`
+- `--combine-top-k 5`
+
+## Run The Short-Term Strategy Harness
+
+The short-term workflow evaluates a strategy defined in `strategy.md` on rolling 30-trading-day holds. The current baseline is a breakout-continuation setup with:
+
+- `ma_200` trend filter
+- `ma_50 > ma_200` confirmation
+- recent momentum
+- proximity to 126-day highs
+- relative-volume confirmation
+- a small volatility penalty
+
+Run it on real data:
+
+```bash
+quantpilot short-term-run --data-dir data --output-dir output_short_term --log-run --description "baseline breakout continuation"
+```
+
+Run it on synthetic data:
+
+```bash
+quantpilot short-term-run --synthetic --synthetic-stocks 120 --output-dir output_short_term_synth
+```
+
+Run the autonomous mutation loop:
+
+```bash
+quantpilot short-term-autoresearch --data-dir data --output-dir output_short_term_autoresearch
+```
+
+For a bounded validation run:
+
+```bash
+quantpilot short-term-autoresearch --data-dir data --output-dir output_short_term_autoresearch --max-iterations 20
+```
+
+Generate an LLM handoff brief for the next agent session:
+
+```bash
+quantpilot short-term-agent-brief --output-dir output_short_term_autoresearch --brief-path agent_brief.md
+```
+
+Useful options:
+
+- `--strategy-path strategy.md`
+- `--start-date 2012-01-01`
+- `--end-date 2026-03-12`
+- `--results-path results.tsv`
+- `--research-log-path research_log.md`
+- `--max-iterations 20`
+- `--pause-seconds 0.5`
+
+Short-term outputs:
+
+- `output_short_term/short_term_summary.json`
+- `output_short_term/short_term_vintages.csv`
+- `output_short_term/short_term_live_portfolio.csv`
+- `output_short_term/short_term_chained_equity_curve.csv`
+- `output_short_term/short_term_benchmark_equity_curve.csv`
+
+Research control files:
+
+- `program.md`: fixed rules for the AutoResearch loop
+- `agent_loop.md`: cross-agent workflow for Codex / Claude style sessions
+- `strategy.md`: only file the agent should change for strategy logic
+- `results.tsv`: tab-separated experiment table
+- `research_log.md`: narrative experiment notes
+- `agent_brief.md`: generated state summary for the next agent session
+
+Autoresearch outputs:
+
+- `output_short_term_autoresearch/best_strategy.md`
+- `output_short_term_autoresearch/autoresearch_state.json`
+- `output_short_term_autoresearch/candidates/`
+
+The autoresearch loop keeps running until interrupted unless `--max-iterations` is set.
+
+## Agent-Native Loop
+
+If you do not want API calls inside the repo, use the built-in commands as an evaluation harness and let an external coding agent drive the reasoning loop. The repo does not invoke Codex or Claude on its own; instead it exposes:
+
+- a stable evaluation command
+- append-only experiment history
+- a generated `agent_brief.md`
+- explicit rules in `program.md` and `agent_loop.md`
+
+That lets a future agent session resume from the current state, form a hypothesis, edit the strategy, run the experiment, and continue the loop intelligently.
+
+## Build a Free Dataset
+
+```bash
+quantpilot build-dataset --output-dir data --start-date 2012-01-01
+```
+
+Useful options:
+
+- `--end-date 2025-12-31`
+- `--max-symbols 100`
+- `--price-batch-size 40`
+- `--max-workers 4`
+- `--fundamental-lag-days 45`
+
+The builder writes:
+
+- `data/prices.parquet`
+- `data/fundamentals.parquet`
+- `data/benchmark.parquet`
+- `data/universe.parquet`
+- `data/dataset_manifest.json`
+
+Notes:
+
+- `available_date` for fundamentals is approximated as `report_date + 45 days`, because Yahoo statement tables do not expose a reliable point-in-time filing timestamp.
+- The final universe size depends on the current overlap between the official Nifty 500 and Nifty Smallcap 250 constituent lists after deduplication.
+- Some Yahoo tickers may have incomplete statements or shares history; those gaps are recorded in `data/dataset_builder_failures.csv`.
+
+## Outputs
+
+`output/leaderboard.csv`
+
+- ranked factors, reward, core stats, and complexity
+
+`output/top_factor_equity_curve.csv`
+
+- daily equity curve for the best factor
+
+`output/final_portfolio.csv`
+
+- most recent top-10 portfolio and weights
+
+`output/forward_vintages.csv`
+
+- rolling forward-horizon outcomes for the best factor across historical start dates
+
+`output/search_summary.json`
+
+- summary metadata, best factor, full-sample stats, forward-vintage summary, and paths to artifacts
+
+`output/equity_curve.png`
+
+- exported if `matplotlib` is available
+
+## Limits
+
+The repository does not bundle a licensed Indian fundamentals history. To generate a live investment recommendation, supply a proper point-in-time dataset. The synthetic mode is only for smoke-testing the research loop.
+
+The free dataset builder is suitable for experimentation, but it is still a best-effort retail-data pipeline. Yahoo data can be incomplete, and the builder uses a heuristic filing lag for `available_date`. If you want institutional-grade point-in-time research, replace it with a licensed vendor feed.
