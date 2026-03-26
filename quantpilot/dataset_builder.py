@@ -13,6 +13,11 @@ import pandas as pd
 import requests
 
 
+NSE_EQUITY_LIST_SOURCE = {
+    "name": "nse_equity_list",
+    "csv_url": "https://archives.nseindia.com/content/equities/EQUITY_L.csv",
+}
+
 NSE_UNIVERSE_SOURCES = (
     {
         "name": "nifty500",
@@ -87,6 +92,12 @@ class DatasetBuildConfig:
     start_date: str = "2012-01-01"
     end_date: str | None = None
     benchmark_symbol: str = "^NSEI"
+    universe_source: str = "indices"  # "indices" | "nse_equity_list"
+    target_universe_size: int | None = None
+    min_market_cap_inr: float = 10_000_000_000.0  # 1000 Cr INR
+    min_adv_inr: float = 50_000_000.0  # 5 Cr INR
+    adv_lookback_days: int = 63
+    prefilter_lookback_days: int = 120
     price_batch_size: int = 40
     max_symbols: int | None = None
     pause_seconds: float = 0.2
@@ -124,6 +135,8 @@ def build_dataset(config: DatasetBuildConfig) -> DatasetBuildReport:
     session.headers.update(DEFAULT_HEADERS)
 
     universe = _fetch_universe(session, config)
+    if config.universe_source == "nse_equity_list" and config.target_universe_size:
+        universe = _prefilter_universe(yf, universe, config)
     prices = _download_prices(yf, universe, config)
     benchmark = _download_benchmark(yf, config)
     fundamentals, shares, failures = _download_fundamentals_and_shares(yf, universe, config)
@@ -147,10 +160,7 @@ def build_dataset(config: DatasetBuildConfig) -> DatasetBuildReport:
     manifest = {
         "summary": asdict(summary),
         "sources": {
-            "nse_universe": [
-                {"name": source["name"], "page_url": source["page_url"], "csv_url": source["csv_url"]}
-                for source in NSE_UNIVERSE_SOURCES
-            ],
+            "nse_universe": _describe_universe_sources(config),
             "yahoo_finance": {
                 "benchmark_symbol": config.benchmark_symbol,
                 "available_date_note": (
@@ -159,6 +169,14 @@ def build_dataset(config: DatasetBuildConfig) -> DatasetBuildReport:
                     "statement tables do not provide a reliable historical filing date."
                 ),
             },
+        },
+        "universe_filters": {
+            "universe_source": config.universe_source,
+            "target_universe_size": config.target_universe_size,
+            "min_market_cap_inr": config.min_market_cap_inr,
+            "min_adv_inr": config.min_adv_inr,
+            "adv_lookback_days": config.adv_lookback_days,
+            "prefilter_lookback_days": config.prefilter_lookback_days,
         },
     }
     with (output_dir / "dataset_manifest.json").open("w", encoding="utf-8") as handle:
@@ -177,8 +195,16 @@ def _import_yfinance():
 
 
 def _fetch_universe(session: requests.Session, config: DatasetBuildConfig) -> pd.DataFrame:
-    frames = [_fetch_nse_constituents(session, source, config.timeout_seconds) for source in NSE_UNIVERSE_SOURCES]
-    universe = pd.concat(frames, ignore_index=True)
+    if config.universe_source == "indices":
+        frames = [_fetch_nse_constituents(session, source, config.timeout_seconds) for source in NSE_UNIVERSE_SOURCES]
+        universe = pd.concat(frames, ignore_index=True)
+    elif config.universe_source == "nse_equity_list":
+        universe = _fetch_nse_equity_list(session, config.timeout_seconds)
+    else:
+        raise ValueError(
+            f"Unsupported universe_source={config.universe_source!r}. "
+            "Use 'indices' or 'nse_equity_list'."
+        )
     universe["symbol"] = universe["symbol"].astype(str).str.strip().str.upper()
     universe = universe.loc[universe["symbol"].ne("")]
     universe["yahoo_symbol"] = universe["symbol"].map(_make_yahoo_symbol)
@@ -187,6 +213,7 @@ def _fetch_universe(session: requests.Session, config: DatasetBuildConfig) -> pd
         .agg(
             company_name=("company_name", _first_non_empty),
             series=("series", _first_non_empty),
+            isin=("isin", _first_non_empty),
             source_index=("source_index", lambda s: "|".join(sorted(set(s)))),
             yahoo_symbol=("yahoo_symbol", "first"),
         )
@@ -197,6 +224,162 @@ def _fetch_universe(session: requests.Session, config: DatasetBuildConfig) -> pd
         universe = universe.head(config.max_symbols).copy()
     return universe
 
+
+def _fetch_nse_equity_list(session: requests.Session, timeout_seconds: float) -> pd.DataFrame:
+    url = NSE_EQUITY_LIST_SOURCE["csv_url"]
+    errors: list[str] = []
+    for attempt in range(1, 4):
+        try:
+            response = session.get(url, timeout=timeout_seconds)
+            response.raise_for_status()
+            frame = pd.read_csv(StringIO(response.text))
+            cols = {_normalize_label(c): c for c in frame.columns}
+            sym_col = _resolve_column(cols, ("symbol",))
+            name_col = _resolve_column(cols, ("nameofcompany", "companyname", "name"))
+            series_col = _resolve_column(cols, ("series",))
+            isin_col = _resolve_column(cols, ("isinnumber", "isin"))
+            if sym_col is None:
+                raise ValueError("EQUITY_L.csv missing SYMBOL column")
+            normalized = pd.DataFrame(
+                {
+                    "symbol": frame[sym_col].astype(str).str.strip(),
+                    "company_name": frame[name_col].astype(str).str.strip()
+                    if name_col
+                    else frame[sym_col].astype(str).str.strip(),
+                    "series": frame[series_col].astype(str).str.strip() if series_col else "EQ",
+                    "isin": frame[isin_col].astype(str).str.strip() if isin_col else "",
+                    "source_index": NSE_EQUITY_LIST_SOURCE["name"],
+                }
+            )
+            normalized["series"] = normalized["series"].astype(str).str.strip()
+            normalized = normalized.loc[normalized["series"].eq("EQ")].copy()
+            normalized = normalized.loc[normalized["symbol"].astype(str).str.strip().ne("")]
+            return normalized.reset_index(drop=True)
+        except Exception as exc:
+            errors.append(str(exc))
+            time.sleep(attempt)
+    raise RuntimeError(f"Failed to fetch NSE equity list: {' | '.join(errors)}")
+
+
+def _describe_universe_sources(config: DatasetBuildConfig) -> list[dict[str, str]]:
+    if config.universe_source == "indices":
+        return [
+            {"name": source["name"], "page_url": source["page_url"], "csv_url": source["csv_url"]}
+            for source in NSE_UNIVERSE_SOURCES
+        ]
+    if config.universe_source == "nse_equity_list":
+        return [{"name": NSE_EQUITY_LIST_SOURCE["name"], "csv_url": NSE_EQUITY_LIST_SOURCE["csv_url"]}]
+    return []
+
+
+def _prefilter_universe(yf, universe: pd.DataFrame, config: DatasetBuildConfig) -> pd.DataFrame:
+    # Download a recent window of prices to compute ADV and prune unmapped/untradeable symbols
+    # before downloading full history.
+    end = pd.Timestamp(config.end_date) if config.end_date else pd.Timestamp.utcnow().normalize()
+    start = (end - pd.Timedelta(days=int(config.prefilter_lookback_days))).date().isoformat()
+    temp_cfg = DatasetBuildConfig(
+        output_dir=config.output_dir,
+        start_date=start,
+        end_date=end.date().isoformat(),
+        benchmark_symbol=config.benchmark_symbol,
+        universe_source=config.universe_source,
+        target_universe_size=None,
+        min_market_cap_inr=config.min_market_cap_inr,
+        min_adv_inr=config.min_adv_inr,
+        adv_lookback_days=config.adv_lookback_days,
+        prefilter_lookback_days=config.prefilter_lookback_days,
+        price_batch_size=config.price_batch_size,
+        max_symbols=config.max_symbols,
+        pause_seconds=config.pause_seconds,
+        timeout_seconds=config.timeout_seconds,
+        max_workers=config.max_workers,
+        fundamental_lag_days=config.fundamental_lag_days,
+    )
+    recent_prices = _download_prices(yf, universe, temp_cfg)
+    if recent_prices.empty:
+        raise RuntimeError("Prefilter price download returned no rows.")
+    recent_prices = recent_prices.sort_values(["symbol", "date"]).reset_index(drop=True)
+    recent_prices["traded_value"] = recent_prices["close"].astype(float) * recent_prices["volume"].astype(float)
+
+    def _adv_tail(group: pd.DataFrame) -> float:
+        tail = group.tail(int(config.adv_lookback_days))
+        if len(tail) < max(21, int(config.adv_lookback_days // 3)):
+            return float("nan")
+        return float(tail["traded_value"].mean())
+
+    adv = recent_prices.groupby("symbol", observed=True).apply(_adv_tail).rename("adv_lookback").reset_index()
+    adv = adv.dropna(subset=["adv_lookback"])
+    adv = adv.loc[adv["adv_lookback"].ge(float(config.min_adv_inr))]
+    if adv.empty:
+        raise RuntimeError("No symbols passed the ADV filter in the prefilter stage.")
+
+    keep_symbols = set(adv["symbol"].astype(str))
+    candidate = universe.loc[universe["symbol"].astype(str).isin(keep_symbols)].copy()
+    candidate = candidate.merge(adv, on="symbol", how="left")
+
+    # Market cap from Yahoo fast_info (fallback to get_info).
+    yahoo_lookup = dict(zip(candidate["symbol"], candidate["yahoo_symbol"], strict=False))
+
+    def _fetch_mc(item: tuple[str, str]) -> tuple[str, float | None]:
+        sym, ysym = item
+        try:
+            t = yf.Ticker(ysym)
+            fi = getattr(t, "fast_info", None)
+            mc = None
+            if fi is not None:
+                try:
+                    mc = fi.get("marketCap") or fi.get("market_cap")
+                except Exception:
+                    try:
+                        mc = fi["marketCap"]
+                    except Exception:
+                        mc = None
+            if mc is None:
+                info = t.get_info()
+                mc = info.get("marketCap") if isinstance(info, dict) else None
+            if mc is None:
+                return sym, None
+            return sym, float(mc)
+        except Exception:
+            return sym, None
+
+    mc_rows: list[tuple[str, float | None]] = []
+    # Be conservative: market cap calls can trigger Yahoo throttling quickly.
+    with ThreadPoolExecutor(max_workers=min(8, max(4, int(config.max_workers)))) as pool:
+        futures = {pool.submit(_fetch_mc, (sym, ysym)): sym for sym, ysym in yahoo_lookup.items()}
+        for fut in as_completed(futures):
+            mc_rows.append(fut.result())
+    mc = pd.DataFrame(mc_rows, columns=["symbol", "market_cap_latest"])
+    candidate = candidate.merge(mc, on="symbol", how="left")
+    candidate["market_cap_ok"] = candidate["market_cap_latest"].ge(float(config.min_market_cap_inr))
+
+    target = int(config.target_universe_size)
+
+    primary = candidate.loc[candidate["market_cap_ok"].fillna(False)].copy()
+    primary = primary.sort_values(["adv_lookback", "market_cap_latest"], ascending=[False, False])
+    if len(primary) >= target:
+        selected = primary.head(target).copy()
+        selected["prefilter_pass_reason"] = "adv_and_market_cap"
+        return selected.reset_index(drop=True)
+
+    # If market cap is missing for some symbols, include them next (they still passed liquidity).
+    missing_mc = candidate.loc[candidate["market_cap_latest"].isna()].copy()
+    missing_mc = missing_mc.sort_values(["adv_lookback"], ascending=[False])
+    needed = target - len(primary)
+    secondary = missing_mc.head(max(0, needed)).copy()
+    secondary["prefilter_pass_reason"] = "adv_only_market_cap_unknown"
+
+    selected = pd.concat([primary.assign(prefilter_pass_reason="adv_and_market_cap"), secondary], ignore_index=True)
+    if len(selected) >= target:
+        return selected.head(target).reset_index(drop=True)
+
+    # Last resort: if still short, include the next-most-liquid symbols even if market cap < threshold.
+    remaining = candidate.loc[~candidate["symbol"].isin(set(selected["symbol"].astype(str)))].copy()
+    remaining = remaining.sort_values(["adv_lookback", "market_cap_latest"], ascending=[False, False])
+    tertiary = remaining.head(max(0, target - len(selected))).copy()
+    tertiary["prefilter_pass_reason"] = "adv_only_market_cap_below_threshold"
+    selected = pd.concat([selected, tertiary], ignore_index=True)
+    return selected.head(target).reset_index(drop=True)
 
 def _fetch_nse_constituents(
     session: requests.Session,
@@ -233,6 +416,7 @@ def _normalize_universe_frame(frame: pd.DataFrame, source_name: str) -> pd.DataF
     symbol_column = _resolve_column(columns, ("symbol", "ticker"))
     company_column = _resolve_column(columns, ("companyname", "company", "name"))
     series_column = _resolve_column(columns, ("series",))
+    isin_column = _resolve_column(columns, ("isinnumber", "isin"))
     if symbol_column is None:
         raise ValueError(f"Unable to locate a symbol column in NSE universe payload for {source_name}.")
     normalized = pd.DataFrame(
@@ -242,6 +426,7 @@ def _normalize_universe_frame(frame: pd.DataFrame, source_name: str) -> pd.DataF
             if company_column
             else frame[symbol_column].astype(str).str.strip(),
             "series": frame[series_column].astype(str).str.strip() if series_column else "EQ",
+            "isin": frame[isin_column].astype(str).str.strip() if isin_column else "",
             "source_index": source_name,
         }
     )
@@ -253,19 +438,30 @@ def _download_prices(yf, universe: pd.DataFrame, config: DatasetBuildConfig) -> 
     frames: list[pd.DataFrame] = []
     yahoo_symbols = universe["yahoo_symbol"].tolist()
     end_value = _inclusive_end_date(config.end_date)
+    # Yahoo rate limiting becomes frequent with large universes; prefer fewer threads.
+    use_threads = len(yahoo_symbols) < 600
     for batch in _batched(yahoo_symbols, config.price_batch_size):
-        downloaded = yf.download(
-            batch,
-            start=config.start_date,
-            end=end_value,
-            interval="1d",
-            auto_adjust=False,
-            actions=False,
-            progress=False,
-            group_by="ticker",
-            threads=True,
-            multi_level_index=True,
-        )
+        downloaded = None
+        for attempt in range(1, 5):
+            try:
+                downloaded = yf.download(
+                    batch,
+                    start=config.start_date,
+                    end=end_value,
+                    interval="1d",
+                    auto_adjust=False,
+                    actions=False,
+                    progress=False,
+                    group_by="ticker",
+                    threads=use_threads,
+                    multi_level_index=True,
+                )
+                break
+            except Exception:
+                # Back off on throttling and transient errors.
+                time.sleep(max(float(config.pause_seconds), 1.0) * attempt * attempt)
+        if downloaded is None:
+            continue
         frame = _normalize_price_download(downloaded, batch, symbol_lookup)
         if not frame.empty:
             frames.append(frame)

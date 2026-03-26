@@ -16,3 +16,25 @@
 /run.log
 /autoresearch.log
 /autoresearch.err.log
+
+# Common non-code artifacts (keep docs/config in git; ignore generated data/exports)
+*.parquet
+*.parquet.*
+*.csv
+*.tsv
+*.log
+*.out
+*.err
+*.png
+*.jpg
+*.jpeg
+*.pdf
+*.zip
+*.7z
+*.as.json
+
+# Python caches
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

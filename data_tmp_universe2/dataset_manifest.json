@@ -1,0 +1,30 @@
+{
+  "summary": {
+    "universe_size": 50,
+    "price_rows": 144386,
+    "fundamental_rows": 309,
+    "benchmark_rows": 3494,
+    "failure_rows": 0,
+    "output_dir": "data_tmp_universe2"
+  },
+  "sources": {
+    "nse_universe": [
+      {
+        "name": "nse_equity_list",
+        "csv_url": "https://archives.nseindia.com/content/equities/EQUITY_L.csv"
+      }
+    ],
+    "yahoo_finance": {
+      "benchmark_symbol": "^NSEI",
+      "available_date_note": "Quarterly fundamentals use an approximate available_date of report_date + 45 days because Yahoo statement tables do not provide a reliable historical filing date."
+    }
+  },
+  "universe_filters": {
+    "universe_source": "nse_equity_list",
+    "target_universe_size": 50,
+    "min_market_cap_inr": 10000000000.0,
+    "min_adv_inr": 50000000.0,
+    "adv_lookback_days": 63,
+    "prefilter_lookback_days": 120
+  }
+}

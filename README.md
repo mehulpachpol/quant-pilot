@@ -81,6 +81,14 @@ If `universe.*` is omitted, the system uses all stocks that pass the liquidity a
 pip install -e .[dev]
 ```
 
+## Frontend Analytics (Streamlit)
+
+The repo includes a simple Streamlit dashboard for exploring per-ticker fundamentals and prices.
+
+```bash
+streamlit run streamlit_app.py
+```
+
 ## Run With Synthetic Demo Data
 
 ```bash
@@ -93,6 +101,14 @@ This writes artifacts into `output/`.
 
 ```bash
 quantpilot run --data-dir data --iterations 2500 --top-n 10
+```
+
+## Build A Larger Universe (1500 Stocks)
+
+The default dataset builder uses index constituents. To expand to a larger liquid universe, build from the full NSE equity list and keep the top symbols after an ADV + market-cap prefilter:
+
+```bash
+quantpilot build-dataset --output-dir data --universe-source nse_equity_list --target-universe-size 1500
 ```
 
 Useful options:
@@ -250,6 +266,28 @@ Useful options:
 - `--price-batch-size 40`
 
 The repository also includes [run_daily_data_update.ps1](/d:/Project-S/QuantPilot/scripts/run_daily_data_update.ps1), which can be scheduled to run nightly after the market close.
+
+## Public Filings Fundamentals (NSE XBRL)
+
+If you need deeper history than `yfinance` provides, you can backfill quarterly and annual financials from NSE public filings (XBRL where available).
+
+This writes:
+
+- `data/nse_quarterly_results.parquet`: quarterly revenue, profit, EPS (and metadata)
+- `data/nse_annual_financials.parquet`: annual balance sheet + cashflow derived fields where available
+
+It also merges quarterly `revenue`, `net_income`, and `eps` into `data/fundamentals.parquet` on `(symbol, report_date)`.
+
+Run:
+
+```bash
+quantpilot build-public-fundamentals --data-dir data --quarters 50 --annual-years 15 --max-workers 8 --pause-seconds 0.05
+```
+
+Notes:
+
+- This is network-heavy. Tune `--max-workers` and `--pause-seconds` if you hit throttling.
+- The NSE endpoint used for quarterly results may not include the most recent quarters for all symbols; treat this as a best-effort public archive backfill.
 
 ## Outputs
 

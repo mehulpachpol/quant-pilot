@@ -9,6 +9,10 @@ from quantpilot.benchmark_correction_analysis import analyze_benchmark_correctio
 from quantpilot.benchmark_drawdown_analysis import analyze_benchmark_drawdowns
 from quantpilot.config import ResearchConfig
 from quantpilot.dataset_updater import DatasetUpdateConfig, update_dataset
+from quantpilot.public_fundamentals_builder import (
+    PublicFundamentalsBuildConfig,
+    build_public_fundamentals,
+)
 from quantpilot.search_agent import run_research
 from quantpilot.short_term_agent_brief import AgentBriefConfig, build_agent_brief
 from quantpilot.short_term_autoresearch import (
@@ -39,6 +43,22 @@ def build_parser() -> argparse.ArgumentParser:
     build_parser.add_argument("--start-date", default="2012-01-01")
     build_parser.add_argument("--end-date", default=None)
     build_parser.add_argument("--benchmark-symbol", default="^NSEI")
+    build_parser.add_argument(
+        "--universe-source",
+        default="indices",
+        choices=["indices", "nse_equity_list"],
+        help="Universe source: index constituents ('indices') or the full NSE equity list ('nse_equity_list').",
+    )
+    build_parser.add_argument(
+        "--target-universe-size",
+        type=int,
+        default=None,
+        help="When using nse_equity_list, prefilter by ADV+market cap and keep the top N symbols.",
+    )
+    build_parser.add_argument("--min-market-cap-inr", type=float, default=10_000_000_000.0)
+    build_parser.add_argument("--min-adv-inr", type=float, default=50_000_000.0)
+    build_parser.add_argument("--adv-lookback-days", type=int, default=63)
+    build_parser.add_argument("--prefilter-lookback-days", type=int, default=120)
     build_parser.add_argument("--max-symbols", type=int, default=None)
     build_parser.add_argument("--price-batch-size", type=int, default=40)
     build_parser.add_argument("--max-workers", type=int, default=4)
@@ -55,6 +75,29 @@ def build_parser() -> argparse.ArgumentParser:
     update_parser.add_argument("--price-batch-size", type=int, default=40)
     update_parser.add_argument("--pause-seconds", type=float, default=0.2)
     update_parser.add_argument("--lookback-buffer-days", type=int, default=7)
+
+    public_fund_parser = subparsers.add_parser(
+        "build-public-fundamentals",
+        help="Backfill quarterly/annual fundamentals from NSE public filings (XBRL where available).",
+    )
+    public_fund_parser.add_argument("--data-dir", type=Path, default=Path("data"))
+    public_fund_parser.add_argument("--quarters", type=int, default=50)
+    public_fund_parser.add_argument("--annual-years", type=int, default=15)
+    public_fund_parser.add_argument("--max-symbols", type=int, default=None)
+    public_fund_parser.add_argument("--max-workers", type=int, default=8)
+    public_fund_parser.add_argument("--pause-seconds", type=float, default=0.05)
+
+    combined_q_parser = subparsers.add_parser(
+        "build-quarterly-results",
+        help="Build a combined quarterly-results file (NSE backfill + Yahoo fundamentals) with a continuous quarter-end grid.",
+    )
+    combined_q_parser.add_argument("--data-dir", type=Path, default=Path("data"))
+    combined_q_parser.add_argument("--quarters", type=int, default=50)
+    combined_q_parser.add_argument(
+        "--output-filename",
+        default="quarterly_results_combined.parquet",
+        help="Output parquet filename inside --data-dir.",
+    )
 
     run_parser = subparsers.add_parser("run", help="Run the factor search workflow.")
     run_parser.add_argument("--data-dir", type=Path, default=Path("data"))
@@ -256,6 +299,12 @@ def main() -> None:
             start_date=args.start_date,
             end_date=args.end_date,
             benchmark_symbol=args.benchmark_symbol,
+            universe_source=args.universe_source,
+            target_universe_size=args.target_universe_size,
+            min_market_cap_inr=args.min_market_cap_inr,
+            min_adv_inr=args.min_adv_inr,
+            adv_lookback_days=args.adv_lookback_days,
+            prefilter_lookback_days=args.prefilter_lookback_days,
             max_symbols=args.max_symbols,
             price_batch_size=args.price_batch_size,
             max_workers=args.max_workers,
@@ -291,6 +340,41 @@ def main() -> None:
         print(f"Updated benchmark date: {summary.updated_benchmark_date}")
         print(f"Price rows added: {summary.price_rows_added}")
         print(f"Benchmark rows added: {summary.benchmark_rows_added}")
+        return
+
+    if args.command == "build-public-fundamentals":
+        report = build_public_fundamentals(
+            PublicFundamentalsBuildConfig(
+                data_dir=args.data_dir,
+                quarters=args.quarters,
+                annual_years=args.annual_years,
+                max_symbols=args.max_symbols,
+                max_workers=args.max_workers,
+                pause_seconds=args.pause_seconds,
+            )
+        )
+        print(f"Symbols: {report.symbols}")
+        print(f"Quarterly rows: {report.quarterly_rows}")
+        print(f"Annual rows: {report.annual_rows}")
+        print(f"Fundamentals rows before: {report.fundamentals_rows_before}")
+        print(f"Fundamentals rows after: {report.fundamentals_rows_after}")
+        print(f"Output dir: {report.output_dir}")
+        return
+
+    if args.command == "build-quarterly-results":
+        from quantpilot.quarterly_results_builder import (
+            CombinedQuarterlyResultsConfig,
+            build_combined_quarterly_results,
+        )
+
+        out_path = build_combined_quarterly_results(
+            CombinedQuarterlyResultsConfig(
+                data_dir=args.data_dir,
+                quarters=args.quarters,
+                output_filename=str(args.output_filename),
+            )
+        )
+        print(f"Wrote: {out_path}")
         return
 
     if args.command == "run":

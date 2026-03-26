@@ -26,10 +26,21 @@
     }
   },
   "updates": {
-    "last_incremental_update_utc": "2026-03-13T16:30:27.790878+00:00",
-    "incremental_start_date": "2026-03-05",
-    "incremental_end_date": "2026-03-13",
-    "latest_price_date": "2026-03-13",
-    "latest_benchmark_date": "2026-03-13"
+    "last_incremental_update_utc": "2026-03-25T04:33:53.089686+00:00",
+    "incremental_start_date": "2026-03-17",
+    "incremental_end_date": "2026-03-25",
+    "latest_price_date": "2026-03-25",
+    "latest_benchmark_date": "2026-03-25",
+    "fundamentals_expanded_at_utc": "2026-03-25T10:28:13.885914+00:00",
+    "fundamentals_quarters": 50,
+    "fundamentals_last_completed_quarter_end": "2025-12-31",
+    "fundamentals_rows": 25000,
+    "public_fundamentals_updated_at_utc": "2026-03-25T10:56:58.542134+00:00",
+    "public_quarters": 50,
+    "public_annual_years": 15,
+    "nse_quarterly_results_file": "data\\nse_quarterly_results.parquet",
+    "nse_annual_financials_file": "data\\nse_annual_financials.parquet",
+    "quarterly_results_combined_file": "data\\quarterly_results_combined.parquet",
+    "quarterly_results_combined_quarters": 50
   }
 }
